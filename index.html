@@ -3,198 +3,655 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StikerSuara — Pembuat Stiker WhatsApp Bersuara</title>
-<meta name="description" content="Buat stiker WhatsApp bersuara dari gambar, GIF, atau video. 100% lokal di browser, tanpa upload ke server.">
-<link rel="stylesheet" href="./styles.css">
+<title>StikerSuara — Stiker WhatsApp Bersuara</title>
 <script type="importmap">
 {
   "imports": {
     "@ffmpeg/ffmpeg": "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js",
-    "@ffmpeg/util": "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js"
+    "@ffmpeg/util":   "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js"
   }
 }
 </script>
+<style>
+/* ===== TOKENS ===== */
+:root{
+  --g:#25D366;--gd:#128c4a;
+  --ink:#111b21;--muted:#667085;
+  --line:#e4e7ec;--bg:#f0f2f5;--card:#fff;
+  --r:12px;--sh:0 1px 4px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+
+/* ===== HEADER ===== */
+.topbar{background:linear-gradient(135deg,#075e54,var(--gd));color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.topbar h1{font-size:1.1rem;white-space:nowrap}
+.topbar p{font-size:.78rem;opacity:.85;flex:1}
+.badge{font-size:.72rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+/* ===== LAYOUT ===== */
+.app{display:grid;grid-template-columns:220px 1fr;gap:10px;padding:10px;max-width:860px;margin:0 auto;align-items:start}
+@media(max-width:600px){.app{grid-template-columns:1fr}}
+
+/* ===== LEFT PANEL ===== */
+.left-panel{display:flex;flex-direction:column;gap:8px;position:sticky;top:10px}
+
+/* ===== DROPZONE ===== */
+.dropzone{border:2px dashed #c5cdd4;border-radius:var(--r);padding:14px 10px;text-align:center;cursor:pointer;background:#fafcfa;transition:.15s}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--g);background:#f0faf4;outline:none}
+.dropzone.drag{border-color:var(--g);background:#e6f9ee}
+.dz-icon{font-size:1.6rem}
+.dropzone p{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* ===== PREVIEW ===== */
+.preview-box{background:#111;border-radius:10px;overflow:hidden;aspect-ratio:1;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.preview-box canvas{width:100%;height:100%;display:block}
+
+/* ===== PREVIEW CONTROLS ===== */
+.pctrl{display:flex;gap:6px;align-items:center}
+.dur{font-size:.75rem;color:var(--muted);margin-left:auto}
+
+/* ===== RIGHT PANEL ===== */
+.right-panel{display:flex;flex-direction:column;gap:8px}
+
+/* ===== STATUS ===== */
+.status{border-radius:8px;padding:8px 12px;font-size:.82rem;display:none}
+.status.show{display:block}
+.status.error{background:#fef3f2;border:1px solid #fecdca;color:#912018}
+.status.info{background:#eff8ff;border:1px solid #b2ddff;color:#184e77}
+.status.ok{background:#ecfdf3;border:1px solid #a6f4c5;color:#067647}
+
+/* ===== PROGRESS ===== */
+.progress{height:5px;background:#eef1f4;border-radius:999px;overflow:hidden;margin:6px 0 2px}
+.progress-bar{height:100%;background:var(--g);border-radius:999px;transition:width .18s linear}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card-head{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;font-weight:700;font-size:.85rem}
+.card-head:hover{background:#f8f9fa}
+.card-head .ico{font-size:.95rem}
+.card-head .arrow{margin-left:auto;font-size:.75rem;color:var(--muted);transition:transform .2s}
+.card-head.open .arrow{transform:rotate(180deg)}
+.card-body{padding:10px 12px;border-top:1px solid var(--line);display:none}
+.card-body.open{display:block}
+/* static card (no accordion) */
+.card-static .card-body{display:block;border-top:1px solid var(--line)}
+
+/* ===== FORM ===== */
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field>span{display:block;font-size:.78rem;font-weight:600;color:#374151;margin-bottom:4px}
+input[type=text],select{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:.85rem;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus{outline:2px solid var(--g);border-color:var(--g)}
+input[type=range]{width:100%;accent-color:var(--g);cursor:pointer}
+input[type=color]{width:100%;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+@media(max-width:420px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ===== BUTTONS ===== */
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.12s;white-space:nowrap}
+.btn:hover:not(:disabled){background:#f2f4f7}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn.p:hover:not(:disabled){background:var(--gd)}
+.btn.d{color:#d92d20;border-color:#fecdca}
+.btn.block{display:block;width:100%;padding:11px;font-size:.95rem;border-radius:10px;text-align:center}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* ===== WAVEFORM ===== */
+.wave{width:100%;height:48px;background:#f2f4f7;border-radius:8px;margin-top:8px;display:none}
+
+/* ===== RESULT ===== */
+.result{margin-top:10px;padding:10px 12px;border:1px solid #a6f4c5;background:#ecfdf3;border-radius:10px;display:none;font-size:.85rem}
+.result a{color:var(--gd);font-weight:700}
+.history{margin-top:8px;display:none;font-size:.8rem}
+.history h3{font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.history ul{padding-left:16px}
+.history li{margin-bottom:3px}
+
+/* ===== WARN ===== */
+.warn{background:#fff8e1;border:1px solid #f5c542;border-radius:var(--r);padding:10px 12px;font-size:.8rem;line-height:1.6}
+.warn strong{color:#7a5500}
+.warn ol{padding-left:18px;margin-top:6px}
+.warn li{margin-bottom:6px}
+
+/* ===== FOOTER ===== */
+.foot{text-align:center;font-size:.75rem;color:var(--muted);padding:6px 0 14px}
+</style>
 </head>
 <body>
+
+<!-- HEADER -->
 <header class="topbar">
-  <div class="wrap">
-    <h1>🔊 StikerSuara</h1>
-    <p class="tagline">Pembuat Stiker WhatsApp Bersuara — dari gambar, GIF, atau video.</p>
-    <p class="privacy-badge">🔒 100% Lokal di Browser — file kamu tidak diupload ke server mana pun.</p>
-  </div>
+  <h1>🔊 StikerSuara</h1>
+  <p>Stiker WhatsApp bersuara — gambar, GIF, atau video</p>
+  <span class="badge">🔒 100% Lokal</span>
 </header>
 
-<main class="wrap">
+<div class="app">
 
-  <!-- status / error -->
-  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  <!-- ===== LEFT: Upload + Preview ===== -->
+  <div class="left-panel">
 
-  <!-- 1. UPLOAD MEDIA -->
-  <section class="card" id="sec-upload">
-    <h2>1. Pilih Gambar, GIF, atau Video</h2>
-    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih file media">
+    <!-- Dropzone -->
+    <div id="dropzone" class="dropzone" tabindex="0" role="button">
       <div class="dz-icon">📁</div>
-      <p><strong>Ketuk / Drop / Paste</strong></p>
-      <p class="muted">PNG, JPG, WebP, GIF animasi, atau klip MP4 / MOV / WebM (maks. 25 MB)</p>
+      <p><strong>Ketuk / Drop / Paste</strong><br>PNG, JPG, GIF, MP4, MOV, WebM<br>maks. 25 MB</p>
       <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden>
     </div>
-    <p id="mediaInfo" class="muted small"></p>
-  </section>
+    <p id="mediaInfo" style="font-size:.75rem;color:var(--muted)"></p>
 
-  <!-- PREVIEW -->
-  <section class="card" id="sec-preview">
-    <h2>Preview Stiker</h2>
+    <!-- Preview -->
     <div class="preview-box">
-      <canvas id="stage" width="512" height="512" aria-label="Preview stiker 512x512"></canvas>
+      <canvas id="stage" width="512" height="512"></canvas>
     </div>
-    <div class="row">
-      <button id="playBtn" class="btn primary" disabled>▶ Putar Preview</button>
-      <button id="stopBtn" class="btn" disabled>■ Berhenti</button>
+
+    <!-- Play controls -->
+    <div class="pctrl">
+      <button id="playBtn" class="btn p" disabled>▶</button>
+      <button id="stopBtn" class="btn" disabled>■</button>
+      <span class="dur">⏱ <strong id="outDurLabel">0,00</strong> dtk</span>
     </div>
     <div class="progress"><div id="playProgress" class="progress-bar" style="width:0%"></div></div>
-    <p class="muted small">Durasi output: <strong id="outDurLabel">0,00 dtk</strong> (maks. 5 detik untuk stiker WA)</p>
-  </section>
 
-  <!-- 2. SUARA -->
-  <section class="card" id="sec-audio">
-    <h2>2. Suara</h2>
-    <p class="muted small">Belum ada suara. Upload MP3 / WAV / OGG / M4A, ekstrak dari video, atau rekam langsung dari mic.</p>
-    <div class="row wrap-btns">
-      <label class="btn" for="audioInput">🎵 Upload Audio</label>
-      <input type="file" id="audioInput" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,.mp3,.wav,.ogg,.m4a" hidden>
-      <button id="extractBtn" class="btn" disabled>🎬 Ekstrak dari Video</button>
-      <button id="recordBtn" class="btn">🎙️ Rekam dari Mic</button>
-      <button id="removeAudioBtn" class="btn danger" disabled>✕ Hapus Suara</button>
+  </div>
+
+  <!-- ===== RIGHT: Controls ===== -->
+  <div class="right-panel">
+
+    <!-- Status -->
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <!-- AUDIO -->
+    <div class="card card-static">
+      <div class="card-head" style="cursor:default">
+        <span class="ico">🔊</span> Suara
+      </div>
+      <div class="card-body open">
+        <div class="btn-row" style="margin-bottom:8px">
+          <label class="btn" for="audioInput">🎵 Upload</label>
+          <input type="file" id="audioInput" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,.mp3,.wav,.ogg,.m4a" hidden>
+          <button id="extractBtn" class="btn" disabled>🎬 Ekstrak Video</button>
+          <button id="recordBtn" class="btn">🎙️ Rekam</button>
+          <button id="removeAudioBtn" class="btn d" disabled>✕</button>
+        </div>
+        <p id="audioInfo" style="font-size:.78rem;color:var(--muted)"></p>
+        <canvas id="wave" class="wave" width="640" height="48"></canvas>
+        <p id="recStatus" style="font-size:.78rem;color:var(--muted);display:none">
+          🔴 Merekam… <span id="recTime">0,0 dtk</span>
+          <button id="stopRecBtn" class="btn" style="padding:3px 9px;font-size:.78rem;margin-left:6px">Stop & Pakai</button>
+        </p>
+      </div>
     </div>
-    <p id="audioInfo" class="muted small"></p>
-    <canvas id="wave" width="640" height="72" class="wave" hidden></canvas>
-    <p id="recStatus" class="muted small" hidden>🔴 Merekam… <span id="recTime">0,0 dtk</span> <button id="stopRecBtn" class="btn small">Berhenti &amp; Pakai</button></p>
-  </section>
 
-  <!-- 3. TRIM -->
-  <section class="card" id="sec-trim">
-    <h2>3. Potong Klip (Trim)</h2>
-    <label class="field">
-      <span>Mulai: <output id="trimStartVal">0,0 dtk</output></span>
-      <input type="range" id="trimStart" min="0" max="5" step="0.1" value="0">
-    </label>
-    <label class="field">
-      <span>Akhir: <output id="trimEndVal">5,0 dtk</output></span>
-      <input type="range" id="trimEnd" min="0" max="5" step="0.1" value="5">
-    </label>
-    <p class="muted small">Klip dipotong ke <strong id="clipDurLabel">5,0 dtk</strong>. Stiker WA hanya memakai maksimal 5 detik pertama.</p>
-  </section>
-
-  <!-- 4. TEKS & TAMPILAN -->
-  <section class="card" id="sec-look">
-    <h2>4. Teks &amp; Tampilan</h2>
-    <label class="field">
-      <span>Teks overlay</span>
-      <input type="text" id="overlayText" placeholder="Contoh: HAHAHA 😂" maxlength="60">
-    </label>
-    <div class="grid-3">
-      <label class="field">
-        <span>Posisi teks</span>
-        <select id="textPos">
-          <option value="top">Atas</option>
-          <option value="center">Tengah</option>
-          <option value="bottom" selected>Bawah</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Warna teks</span>
-        <input type="color" id="textColor" value="#ffffff">
-      </label>
-      <label class="field">
-        <span>Ukuran teks: <output id="textSizeVal">48 px</output></span>
-        <input type="range" id="textSize" min="24" max="96" step="2" value="48">
-      </label>
+    <!-- TRIM -->
+    <div class="card">
+      <div class="card-head" id="hd-trim">
+        <span class="ico">✂️</span> Potong Klip
+        <span style="margin-left:auto;font-size:.75rem;color:var(--muted)"><strong id="clipDurLabel">5,0</strong> dtk</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="card-body" id="bd-trim">
+        <div class="g2">
+          <label class="field">
+            <span>Mulai: <output id="trimStartVal">0,0 dtk</output></span>
+            <input type="range" id="trimStart" min="0" max="5" step="0.1" value="0">
+          </label>
+          <label class="field">
+            <span>Akhir: <output id="trimEndVal">5,0 dtk</output></span>
+            <input type="range" id="trimEnd" min="0" max="5" step="0.1" value="5">
+          </label>
+        </div>
+      </div>
     </div>
-    <div class="grid-3">
-      <label class="field">
-        <span>Mode gambar</span>
-        <select id="fitMode">
-          <option value="cover" selected>Isi penuh (crop)</option>
-          <option value="contain">Muat semua (ada latar)</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Zoom: <output id="zoomVal">100%</output></span>
-        <input type="range" id="zoom" min="100" max="200" step="5" value="100">
-      </label>
-      <label class="field">
-        <span>Blur latar: <output id="blurVal">0 px</output></span>
-        <input type="range" id="blur" min="0" max="20" step="1" value="0">
-      </label>
+
+    <!-- TEKS & TAMPILAN -->
+    <div class="card">
+      <div class="card-head" id="hd-look">
+        <span class="ico">🎨</span> Teks & Tampilan
+        <span class="arrow">▾</span>
+      </div>
+      <div class="card-body" id="bd-look">
+        <label class="field">
+          <span>Teks overlay</span>
+          <input type="text" id="overlayText" placeholder="Contoh: HAHAHA 😂" maxlength="60">
+        </label>
+        <div class="g3">
+          <label class="field">
+            <span>Posisi</span>
+            <select id="textPos">
+              <option value="top">Atas</option>
+              <option value="center">Tengah</option>
+              <option value="bottom" selected>Bawah</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Warna</span>
+            <input type="color" id="textColor" value="#ffffff">
+          </label>
+          <label class="field">
+            <span>Ukuran: <output id="textSizeVal">48px</output></span>
+            <input type="range" id="textSize" min="24" max="96" step="2" value="48">
+          </label>
+        </div>
+        <div class="g3">
+          <label class="field">
+            <span>Mode</span>
+            <select id="fitMode">
+              <option value="cover" selected>Isi penuh</option>
+              <option value="contain">Muat semua</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Zoom: <output id="zoomVal">100%</output></span>
+            <input type="range" id="zoom" min="100" max="200" step="5" value="100">
+          </label>
+          <label class="field">
+            <span>Blur: <output id="blurVal">0px</output></span>
+            <input type="range" id="blur" min="0" max="20" step="1" value="0">
+          </label>
+        </div>
+        <div class="g2">
+          <label class="field">
+            <span>Geser H: <output id="posXVal">0%</output></span>
+            <input type="range" id="posX" min="-50" max="50" step="1" value="0">
+          </label>
+          <label class="field">
+            <span>Geser V: <output id="posYVal">0%</output></span>
+            <input type="range" id="posY" min="-50" max="50" step="1" value="0">
+          </label>
+        </div>
+      </div>
     </div>
-    <div class="grid-2">
-      <label class="field">
-        <span>Geser horizontal: <output id="posXVal">0%</output></span>
-        <input type="range" id="posX" min="-50" max="50" step="1" value="0">
-      </label>
-      <label class="field">
-        <span>Geser vertikal: <output id="posYVal">0%</output></span>
-        <input type="range" id="posY" min="-50" max="50" step="1" value="0">
-      </label>
+
+    <!-- PENGATURAN SUARA -->
+    <div class="card">
+      <div class="card-head" id="hd-snd">
+        <span class="ico">🎚️</span> Pengaturan Suara
+        <span class="arrow">▾</span>
+      </div>
+      <div class="card-body" id="bd-snd">
+        <div class="g2">
+          <label class="field">
+            <span>Volume: <output id="volVal">100%</output></span>
+            <input type="range" id="volume" min="0" max="200" step="5" value="100">
+          </label>
+          <label class="field">
+            <span>Speed: <output id="speedVal">1,00×</output></span>
+            <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+          </label>
+          <label class="field">
+            <span>Fade In: <output id="fadeInVal">0,05dtk</output></span>
+            <input type="range" id="fadeIn" min="0" max="1" step="0.01" value="0.05">
+          </label>
+          <label class="field">
+            <span>Fade Out: <output id="fadeOutVal">0,08dtk</output></span>
+            <input type="range" id="fadeOut" min="0" max="1" step="0.01" value="0.08">
+          </label>
+        </div>
+        <label class="field">
+          <span>Sinkronisasi: <output id="offsetVal">0,00 dtk</output></span>
+          <input type="range" id="offset" min="-2" max="2" step="0.05" value="0">
+        </label>
+        <p style="font-size:.75rem;color:var(--muted)">+ = suara lebih lambat &nbsp;|&nbsp; − = suara lebih awal</p>
+      </div>
     </div>
-  </section>
 
-  <!-- 5. PENGATURAN SUARA -->
-  <section class="card" id="sec-sound">
-    <h2>5. Pengaturan Suara</h2>
-    <label class="field">
-      <span>Volume &amp; Boost: <output id="volVal">100%</output></span>
-      <input type="range" id="volume" min="0" max="200" step="5" value="100">
-    </label>
-    <label class="field">
-      <span>Speed / Pitch: <output id="speedVal">1,00×</output></span>
-      <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
-    </label>
-    <label class="field">
-      <span>Fade In: <output id="fadeInVal">0,05 dtk</output></span>
-      <input type="range" id="fadeIn" min="0" max="1" step="0.01" value="0.05">
-    </label>
-    <label class="field">
-      <span>Fade Out: <output id="fadeOutVal">0,08 dtk</output></span>
-      <input type="range" id="fadeOut" min="0" max="1" step="0.01" value="0.08">
-    </label>
-    <label class="field">
-      <span>Geser Sinkronisasi (Audio Offset): <output id="offsetVal">0,00 dtk</output></span>
-      <input type="range" id="offset" min="-2" max="2" step="0.05" value="0">
-    </label>
-    <p class="muted small">Offset positif = suara mulai lebih lambat dari gambar. Offset negatif = suara mulai lebih awal.</p>
-  </section>
-
-  <!-- 6. EXPORT -->
-  <section class="card" id="sec-export">
-    <h2>6. Export untuk Stiker WA</h2>
-    <p class="muted small">Format ekspor WA: <strong>MP4 (H.264/AAC)</strong>, 512×512, maks. 5 detik.</p>
-    <button id="exportBtn" class="btn primary big" disabled>⬇ Export MP4 untuk Stiker WA</button>
-    <div class="progress"><div id="exportProgress" class="progress-bar" style="width:0%"></div></div>
-    <p id="exportStatus" class="muted small"></p>
-    <div id="result" class="result" hidden></div>
-    <div id="history" class="history" hidden>
-      <h3>Riwayat export (sesi ini)</h3>
-      <ul id="historyList"></ul>
+    <!-- EXPORT -->
+    <div class="card card-static">
+      <div class="card-head" style="cursor:default">
+        <span class="ico">⬇️</span> Export Stiker WA
+        <span style="margin-left:auto;font-size:.72rem;color:var(--muted)">MP4 H.264 · 512×512 · maks 5dtk</span>
+      </div>
+      <div class="card-body open">
+        <button id="exportBtn" class="btn p block" disabled>⬇ Export MP4 untuk Stiker WhatsApp</button>
+        <div class="progress"><div id="exportProgress" class="progress-bar" style="width:0%"></div></div>
+        <p id="exportStatus" style="font-size:.78rem;color:var(--muted)"></p>
+        <div id="result" class="result"></div>
+        <div id="history" class="history">
+          <h3>Riwayat export (sesi ini)</h3>
+          <ul id="historyList"></ul>
+        </div>
+      </div>
     </div>
-  </section>
 
-  <!-- WAJIB BACA -->
-  <section class="card warning" id="sec-wajib">
-    <h2>⚠️ WAJIB BACA — Kenapa Stiker Jadi Bisu di WhatsApp &amp; Solusinya</h2>
-    <ol>
-      <li><strong>Gunakan durasi ≤ 5 detik.</strong> Pembuat stiker WhatsApp hanya mengambil maksimal 5 detik pertama untuk stiker video.</li>
-      <li><strong>Saat memasukkan lewat <em>Stiker → Buat (+)</em> di WA:</strong> setelah memilih file MP4 ini dari Galeri, perhatikan bagian <strong>ATAS</strong> layar editor stiker WA. Jika ada <strong>ikon Gelombang Suara / Audio (🔊)</strong>, ketuk ikon tersebut lalu pilih <strong>“Suara Asli Video”</strong>.</li>
-      <li><strong>Jika di bagian atas editor stiker WA kamu TIDAK ada ikon Suara/Audio sama sekali,</strong> artinya akun WhatsApp kamu belum kebagian fitur Sound Sticker Beta dari Meta — WA otomatis membuang semua suara video dan mengubahnya jadi stiker WebP bisu. Coba update WhatsApp ke versi terbaru dan tunggu giliran beta.</li>
-    </ol>
-  </section>
+    <!-- INFO -->
+    <div class="warn">
+      <strong>⚠️ Stiker jadi bisu di WA?</strong>
+      <ol>
+        <li>Pastikan durasi <strong>≤ 5 detik</strong></li>
+        <li>Di editor WA, ketuk ikon 🔊 → pilih <strong>"Suara Asli Video"</strong></li>
+        <li>Jika ikon tidak muncul → akun belum dapat fitur Sound Sticker Beta. Update WA ke versi terbaru.</li>
+      </ol>
+    </div>
 
-  <footer class="footer">
-    <p>🔒 <strong>Privasi: 100% Lokal di Browser.</strong> Semua proses — potong, efek, dan convert MP4 — berjalan di perangkatmu. Tidak ada file yang diupload ke server.</p>
-    <p class="muted small">StikerSuara v1 — dibuat untuk GitHub Pages. Butuh galeri publik? Itu butuh backend (rencana v2).</p>
-  </footer>
-</main>
+    <div class="foot">🔒 Semua proses lokal di browser · <a href="https://github.com/muhammadsafiq/ttStiker" target="_blank" style="color:var(--gd)">ttStiker</a> by Muhammad Safiq</div>
 
-<script type="module" src="./app.js"></script>
+  </div><!-- /right-panel -->
+</div><!-- /app -->
+
+<script type="module">
+/* =========================================================
+   StikerSuara — 100% lokal, tanpa upload ke server
+   Export: canvas 512×512 → MediaRecorder → ffmpeg.wasm → MP4
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt1 = n => n.toFixed(1).replace('.', ',');
+const fmt2 = n => n.toFixed(2).replace('.', ',');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const MAX_MB = 25, MAX_DUR = 5;
+const CORE_URL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js';
+const WASM_URL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm';
+
+const S = {
+  mediaType:null, mediaEl:null, mediaFile:null, mediaURL:null, mediaDuration:0,
+  audioBuffer:null, audioName:'', audioFromVideo:false,
+  trimStart:0, trimEnd:5,
+  text:'', textPos:'bottom', textColor:'#ffffff', textSize:48,
+  fit:'cover', zoom:1, posX:0, posY:0, blur:0,
+  volume:1, speed:1, fadeIn:0.05, fadeOut:0.08, offset:0,
+};
+
+const stage = $('stage'), ctx = stage.getContext('2d');
+let audioCtx=null, offlineCtx=null;
+let playing=false, busy=false, raf=null, clockStart=0, activeGraph=null;
+let ffmpeg=null, micStream=null, micRec=null, micChunks=[], micTimer=null;
+const historyItems=[];
+
+/* -- Accordion -- */
+[['hd-trim','bd-trim'],['hd-look','bd-look'],['hd-snd','bd-snd']].forEach(([h,b])=>{
+  const head=$(h), body=$(b);
+  head.addEventListener('click',()=>{
+    const open=body.classList.toggle('open');
+    head.classList.toggle('open',open);
+  });
+});
+
+/* -- Status -- */
+function showStatus(t,m){const e=$('status');e.className='status '+t+' show';e.textContent=m}
+function hideStatus(){$('status').className='status'}
+
+/* -- Audio ctx -- */
+function getAudioCtx(){if(!audioCtx){const A=window.AudioContext||window.webkitAudioContext;audioCtx=new A()}return audioCtx}
+async function resumeAudio(){const c=getAudioCtx();try{await Promise.race([c.resume(),sleep(2000)])}catch(_){}return c}
+function outputDuration(){return clamp(S.trimEnd-S.trimStart,0.1,MAX_DUR)}
+
+/* -- Canvas -- */
+function drawFrame(){
+  const W=512,H=512;
+  ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+  const el=S.mediaEl;
+  if(el){
+    const iw=el.videoWidth||el.naturalWidth||0,ih=el.videoHeight||el.naturalHeight||0;
+    if(iw>0&&ih>0){
+      if(S.blur>0){try{ctx.filter=`blur(${S.blur}px)`}catch(_){}drawCover(ctx,el,iw,ih,W,H,1.15);ctx.filter='none'}
+      const base=S.fit==='cover'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih);
+      const sc=base*S.zoom,dw=iw*sc,dh=ih*sc;
+      const dx=(W-dw)/2+(S.posX/100)*W,dy=(H-dh)/2+(S.posY/100)*H;
+      try{ctx.drawImage(el,dx,dy,dw,dh)}catch(_){}
+    }
+  } else {
+    ctx.fillStyle='#8a94a6';ctx.font='16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('Upload media dulu',W/2,H/2-8);
+    ctx.fillStyle='#5b6472';ctx.font='13px system-ui';
+    ctx.fillText('Preview 512×512',W/2,H/2+14);
+  }
+  const txt=S.text.trim();
+  if(txt){
+    const sz=S.textSize;ctx.font=`bold ${sz}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
+    const x=W/2,y=S.textPos==='top'?sz:S.textPos==='center'?H/2:H-sz;
+    ctx.lineWidth=Math.max(4,Math.round(sz/8));ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineJoin='round';
+    ctx.strokeText(txt,x,y);ctx.fillStyle=S.textColor;ctx.fillText(txt,x,y);
+  }
+  ctx.restore();
+}
+function drawCover(c,el,iw,ih,W,H,extra=1){const sc=Math.max(W/iw,H/ih)*extra,dw=iw*sc,dh=ih*sc;c.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}
+
+/* -- Media -- */
+function revokeMediaURL(){if(S.mediaURL){URL.revokeObjectURL(S.mediaURL);S.mediaURL=null}}
+function handleMediaFile(file){
+  if(!file)return;
+  if(file.size>MAX_MB*1024*1024){showStatus('error',`File terlalu besar. Maks. ${MAX_MB} MB.`);return}
+  hideStatus();
+  if(file.type.startsWith('image/'))loadImageFile(file);
+  else if(file.type.startsWith('video/'))loadVideoFile(file);
+  else if(file.type.startsWith('audio/'))loadAudioFile(file).catch(e=>showStatus('error','Audio error: '+e.message));
+  else showStatus('error','Format tidak didukung.');
+}
+function loadImageFile(file){
+  revokeMediaURL();const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{
+    S.mediaEl=img;S.mediaFile=file;S.mediaURL=url;S.mediaType=file.type==='image/gif'?'gif':'image';
+    S.mediaDuration=MAX_DUR;S.trimStart=0;S.trimEnd=MAX_DUR;
+    syncTrimUI();updateTrimMax();
+    $('mediaInfo').textContent=`🖼 ${file.name} — ${img.naturalWidth}×${img.naturalHeight}`;
+    $('playBtn').disabled=false;$('exportBtn').disabled=false;drawFrame();
+  };
+  img.onerror=()=>showStatus('error','Gambar tidak bisa dibaca.');img.src=url;
+}
+function loadVideoFile(file){
+  revokeMediaURL();const url=URL.createObjectURL(file);const v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.preload='auto';
+  v.onloadedmetadata=()=>{
+    S.mediaEl=v;S.mediaFile=file;S.mediaURL=url;S.mediaType='video';
+    S.mediaDuration=isFinite(v.duration)&&v.duration>0?v.duration:MAX_DUR;
+    S.trimStart=0;S.trimEnd=Math.min(S.mediaDuration,MAX_DUR);
+    syncTrimUI();updateTrimMax();
+    $('mediaInfo').textContent=`🎬 ${file.name} — ${v.videoWidth}×${v.videoHeight}, ${fmt1(S.mediaDuration)}dtk`;
+    $('playBtn').disabled=false;$('exportBtn').disabled=false;$('extractBtn').disabled=false;v.currentTime=0;
+  };
+  v.onseeked=()=>{if(!playing)drawFrame()};v.onerror=()=>showStatus('error','Video tidak bisa dibaca.');v.src=url;
+}
+
+/* -- Audio -- */
+function setAudio(buffer,name,fromVideo){
+  S.audioBuffer=buffer;S.audioName=name;S.audioFromVideo=!!fromVideo;
+  $('audioInfo').textContent=`🔊 ${name} — ${fmt1(buffer.duration)}dtk`;
+  $('removeAudioBtn').disabled=false;$('wave').style.display='block';drawWave();
+}
+async function decodeAudio(ab){
+  if(!offlineCtx)offlineCtx=new OfflineAudioContext(1,1,44100);
+  return Promise.race([offlineCtx.decodeAudioData(ab.slice(0)),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),20000))]);
+}
+async function loadAudioFile(file){
+  if(file.size>MAX_MB*1024*1024){showStatus('error','Audio terlalu besar.');return}
+  showStatus('info','Memuat audio…');
+  try{const ab=await decodeAudio(await file.arrayBuffer());setAudio(ab,file.name,false);hideStatus()}
+  catch(e){showStatus('error','Audio tidak bisa dibaca.');throw e}
+}
+async function extractAudioFromVideo(){
+  if(!S.mediaFile||S.mediaType!=='video')return;
+  showStatus('info','Mengekstrak audio…');
+  try{const ab=await decodeAudio(await S.mediaFile.arrayBuffer());setAudio(ab,S.mediaFile.name+' (audio)',true);showStatus('ok','Audio berhasil diekstrak.')}
+  catch{showStatus('error','Gagal ekstrak audio. Coba upload file audio terpisah.')}
+}
+function drawWave(){
+  const c=$('wave'),x=c.getContext('2d'),W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);x.fillStyle='#f2f4f7';x.fillRect(0,0,W,H);
+  if(!S.audioBuffer)return;
+  const data=S.audioBuffer.getChannelData(0),bars=160,step=Math.floor(data.length/bars)||1;
+  x.fillStyle='#25D366';
+  for(let i=0;i<bars;i++){let p=0;for(let j=i*step;j<(i+1)*step;j+=4){const v=Math.abs(data[j]||0);if(v>p)p=v}const h=Math.max(2,p*H*.9);x.fillRect(i*(W/bars)+1,(H-h)/2,W/bars-2,h)}
+}
+
+/* -- Mic -- */
+async function startMicRecord(){
+  if(!navigator.mediaDevices?.getUserMedia){showStatus('error','Browser tidak mendukung rekam mic.');return}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch{showStatus('error','Akses mic ditolak.');return}
+  micChunks=[];micRec=new MediaRecorder(micStream);
+  micRec.ondataavailable=e=>{if(e.data?.size)micChunks.push(e.data)};
+  micRec.onstop=async()=>{
+    micStream.getTracks().forEach(t=>t.stop());$('recStatus').style.display='none';
+    const blob=new Blob(micChunks,{type:micRec.mimeType||'audio/webm'});
+    showStatus('info','Memproses rekaman…');
+    try{const ab=await decodeAudio(await blob.arrayBuffer());setAudio(ab,'Rekaman mic',false);showStatus('ok','Rekaman siap.')}
+    catch{showStatus('error','Rekaman tidak bisa dibaca.')}
+  };
+  micRec.start(250);const t0=Date.now();$('recStatus').style.display='block';$('recordBtn').disabled=true;
+  micTimer=setInterval(()=>{$('recTime').textContent=fmt1((Date.now()-t0)/1000)+' dtk';if((Date.now()-t0)/1000>=MAX_DUR)stopMicRecord()},100);
+}
+function stopMicRecord(){if(micTimer){clearInterval(micTimer);micTimer=null}$('recordBtn').disabled=false;if(micRec&&micRec.state!=='inactive')micRec.stop()}
+
+/* -- Audio graph -- */
+function buildAudioGraph(dest){
+  const c=getAudioCtx(),dur=outputDuration(),src=c.createBufferSource(),gain=c.createGain(),delay=c.createDelay(2.5);
+  src.buffer=S.audioBuffer;src.playbackRate.value=S.speed;delay.delayTime.value=Math.max(0,S.offset);
+  src.connect(gain);gain.connect(delay);delay.connect(c.destination);if(dest)delay.connect(dest);
+  const vol=S.volume,now=c.currentTime+0.05,fi=clamp(S.fadeIn,0,dur),fo=clamp(S.fadeOut,0,dur);
+  gain.gain.setValueAtTime(0.0001,now);gain.gain.linearRampToValueAtTime(Math.max(0.0001,vol),now+Math.max(0.005,fi));
+  const fos=now+Math.max(fi,dur-fo);gain.gain.setValueAtTime(Math.max(0.0001,vol),fos);gain.gain.linearRampToValueAtTime(0.0001,now+dur);
+  let off=S.offset<0?-S.offset:0;if(S.audioFromVideo)off+=S.trimStart;off=Math.min(off,Math.max(0,S.audioBuffer.duration-0.05));
+  src.start(now,off,dur+0.2);return{src,gain};
+}
+
+/* -- Playback -- */
+function loop(now){
+  if(!playing)return;
+  const dur=outputDuration();
+  let t=S.mediaType==='video'&&S.mediaEl?Math.max(0,S.mediaEl.currentTime-S.trimStart):(now-clockStart)/1000;
+  if(t>=dur){stopPlayback();return}
+  drawFrame();$('playProgress').style.width=((t/dur)*100).toFixed(1)+'%';raf=requestAnimationFrame(loop);
+}
+async function startPlayback(){
+  if(!S.mediaEl){showStatus('error','Upload media dulu.');return}if(playing)return;
+  await resumeAudio();playing=true;clockStart=performance.now();
+  $('playBtn').disabled=true;$('stopBtn').disabled=false;
+  if(S.mediaType==='video'&&S.mediaEl){S.mediaEl.currentTime=Math.min(S.trimStart,Math.max(0,(S.mediaEl.duration||99)-0.05));S.mediaEl.play().catch(()=>{})}
+  if(S.audioBuffer)activeGraph=buildAudioGraph(null);raf=requestAnimationFrame(loop);
+}
+function stopPlayback(){
+  playing=false;if(raf){cancelAnimationFrame(raf);raf=null}
+  if(S.mediaEl&&S.mediaType==='video'){S.mediaEl.pause();S.mediaEl.currentTime=S.trimStart}
+  if(activeGraph){try{activeGraph.src.stop()}catch(_){}activeGraph=null}
+  $('playBtn').disabled=!S.mediaEl;$('stopBtn').disabled=true;$('playProgress').style.width='0%';drawFrame();
+}
+
+/* -- Trim -- */
+function updateTrimMax(){
+  const max=S.mediaType==='video'?S.mediaDuration:MAX_DUR;
+  for(const id of['trimStart','trimEnd'])$(id).max=String(Math.max(0.1,max));
+  S.trimEnd=clamp(S.trimEnd,0.1,max);S.trimStart=clamp(S.trimStart,0,Math.max(0,S.trimEnd-0.1));syncTrimUI();
+}
+function syncTrimUI(){
+  $('trimStart').value=String(S.trimStart);$('trimEnd').value=String(S.trimEnd);
+  $('trimStartVal').textContent=fmt1(S.trimStart)+' dtk';$('trimEndVal').textContent=fmt1(S.trimEnd)+' dtk';
+  const dur=outputDuration();$('clipDurLabel').textContent=fmt1(dur);$('outDurLabel').textContent=fmt2(dur);
+}
+function onTrimInput(){
+  let a=parseFloat($('trimStart').value),b=parseFloat($('trimEnd').value);
+  const max=parseFloat($('trimEnd').max)||MAX_DUR;
+  if(b-a>MAX_DUR){document.activeElement===$('trimStart')?(b=a+MAX_DUR):(a=b-MAX_DUR)}
+  a=clamp(a,0,max);b=clamp(b,0.1,max);if(b<=a)b=Math.min(max,a+0.1);
+  S.trimStart=a;S.trimEnd=b;syncTrimUI();
+  if(S.mediaEl&&S.mediaType==='video'&&!playing)S.mediaEl.currentTime=S.trimStart;else if(!playing)drawFrame();
+}
+
+/* -- Export -- */
+function pickMime(){for(const m of['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}}return''}
+function setExportProgress(pct,msg){$('exportProgress').style.width=clamp(pct,0,100).toFixed(0)+'%';if(msg!==undefined)$('exportStatus').textContent=msg}
+async function getFFmpeg(onProgress){
+  if(ffmpeg)return ffmpeg;
+  const{FFmpeg}=await import('@ffmpeg/ffmpeg');ffmpeg=new FFmpeg();
+  ffmpeg.on('progress',({progress})=>{if(onProgress)onProgress(progress)});
+  await ffmpeg.load({coreURL:CORE_URL,wasmURL:WASM_URL});return ffmpeg;
+}
+async function recordSticker(){
+  const dur=outputDuration(),actx=await resumeAudio(),cs=stage.captureStream(30);
+  let ad=null;if(S.audioBuffer)ad=actx.createMediaStreamDestination();
+  const tracks=[...cs.getVideoTracks()];if(ad)tracks.push(...ad.stream.getAudioTracks());
+  const stream=new MediaStream(tracks),mime=pickMime();
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  const stopped=new Promise(res=>{rec.onstop=res});
+  playing=true;clockStart=performance.now();
+  if(S.mediaType==='video'&&S.mediaEl){S.mediaEl.currentTime=Math.min(S.trimStart,Math.max(0,(S.mediaEl.duration||99)-0.05));S.mediaEl.play().catch(()=>{})}
+  if(S.audioBuffer)activeGraph=buildAudioGraph(ad);raf=requestAnimationFrame(loop);rec.start(250);
+  const dl=Date.now()+dur*1000+3000;while(playing&&Date.now()<dl)await sleep(50);
+  await sleep(100);if(rec.state!=='inactive')rec.stop();await stopped;stopPlayback();
+  return new Blob(chunks,{type:rec.mimeType||'video/webm'});
+}
+function showResult(blob,_,filename,isFallback,note){
+  const url=URL.createObjectURL(blob),sizeMB=(blob.size/1048576).toFixed(2).replace('.',','),res=$('result');
+  res.style.display='block';res.innerHTML='';
+  const t=document.createElement('p');
+  t.innerHTML=isFallback?`<strong>WebM (fallback)</strong> — ${sizeMB} MB`:`<strong>✅ MP4 siap!</strong> — ${sizeMB} MB · 512×512 · ${fmt2(outputDuration())}dtk`;
+  res.appendChild(t);
+  if(isFallback&&note){const p=document.createElement('p');p.style.cssText='font-size:.75rem;color:var(--muted)';p.textContent='Convert gagal: '+note;res.appendChild(p)}
+  const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='inline-block';a.style.marginTop='6px';a.textContent='⬇ Download '+filename;res.appendChild(a);
+}
+function addHistory(blob,kind,filename){
+  const url=URL.createObjectURL(blob);historyItems.push({url,kind,filename});
+  $('history').style.display='block';
+  const li=document.createElement('li'),a=document.createElement('a');
+  a.href=url;a.download=filename;a.textContent=`${kind} — ${filename} (${(blob.size/1048576).toFixed(2).replace('.',',')}MB)`;
+  li.appendChild(a);$('historyList').appendChild(li);
+}
+async function doExport(){
+  if(!S.mediaEl){showStatus('error','Upload media dulu.');return}if(busy)return;
+  busy=true;$('exportBtn').disabled=true;$('result').style.display='none';
+  try{
+    setExportProgress(5,'Merekam stiker…');const webm=await recordSticker();
+    setExportProgress(55,'Memuat mesin convert MP4… (unduhan pertama ±30 MB)');
+    let mp4=null,failNote='';
+    try{
+      const ff=await getFFmpeg(p=>setExportProgress(55+p*40,`Mengubah ke MP4… ${Math.round(p*100)}%`));
+      const{fetchFile}=await import('@ffmpeg/util');await ff.writeFile('in.webm',await fetchFile(webm));
+      const args=['-i','in.webm','-c:v','libx264','-pix_fmt','yuv420p','-r','30'];
+      if(S.audioBuffer)args.push('-c:a','aac','-b:a','128k');else args.push('-an');
+      args.push('-movflags','+faststart','out.mp4');await ff.exec(args);
+      const data=await ff.readFile('out.mp4');if(!data||data.length===0)throw new Error('MP4 kosong');
+      mp4=new Blob([data],{type:'video/mp4'});try{await ff.deleteFile('in.webm');await ff.deleteFile('out.mp4')}catch(_){}
+    }catch(e){failNote=e?.message||String(e);console.warn('[StikerSuara] ffmpeg gagal:',e)}
+    if(mp4){showResult(mp4,'video/mp4','stiker-wa.mp4',false);addHistory(mp4,'MP4','stiker-wa.mp4');setExportProgress(100,'Selesai! File MP4 siap.')}
+    else{showResult(webm,'video/webm','stiker-wa.webm',true,failNote);addHistory(webm,'WebM','stiker-wa.webm');setExportProgress(100,'Convert gagal — WebM tersedia.')}
+  }catch(e){
+    console.error('[StikerSuara]',e);showStatus('error','Export gagal: '+(e?.message||e)+'. Muat ulang halaman.');setExportProgress(0,'');
+  }finally{busy=false;$('exportBtn').disabled=false}
+}
+
+/* -- Wiring -- */
+const dz=$('dropzone'),fi=$('fileInput');
+dz.addEventListener('click',()=>fi.click());
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+fi.addEventListener('change',()=>{handleMediaFile(fi.files[0]);fi.value=''});
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');handleMediaFile(e.dataTransfer.files[0])});
+window.addEventListener('paste',e=>{const f=e.clipboardData?.files?.[0];if(f){handleMediaFile(f);showStatus('info','File dari clipboard.')}});
+$('audioInput').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadAudioFile(f);e.target.value=''});
+$('extractBtn').addEventListener('click',extractAudioFromVideo);
+$('recordBtn').addEventListener('click',startMicRecord);
+$('stopRecBtn').addEventListener('click',stopMicRecord);
+$('removeAudioBtn').addEventListener('click',()=>{
+  S.audioBuffer=null;S.audioName='';S.audioFromVideo=false;
+  $('audioInfo').textContent='';$('wave').style.display='none';$('removeAudioBtn').disabled=true;
+});
+$('playBtn').addEventListener('click',()=>{hideStatus();startPlayback()});
+$('stopBtn').addEventListener('click',stopPlayback);
+$('trimStart').addEventListener('input',onTrimInput);$('trimEnd').addEventListener('input',onTrimInput);
+const lv=(id,fn)=>$(id).addEventListener('input',fn);
+lv('overlayText',e=>{S.text=e.target.value;drawFrame()});
+lv('textPos',e=>{S.textPos=e.target.value;drawFrame()});
+lv('textColor',e=>{S.textColor=e.target.value;drawFrame()});
+lv('textSize',e=>{S.textSize=+e.target.value;$('textSizeVal').textContent=S.textSize+'px';drawFrame()});
+lv('fitMode',e=>{S.fit=e.target.value;drawFrame()});
+lv('zoom',e=>{S.zoom=+e.target.value/100;$('zoomVal').textContent=e.target.value+'%';drawFrame()});
+lv('posX',e=>{S.posX=+e.target.value;$('posXVal').textContent=e.target.value+'%';drawFrame()});
+lv('posY',e=>{S.posY=+e.target.value;$('posYVal').textContent=e.target.value+'%';drawFrame()});
+lv('blur',e=>{S.blur=+e.target.value;$('blurVal').textContent=e.target.value+'px';drawFrame()});
+lv('volume',e=>{S.volume=+e.target.value/100;$('volVal').textContent=e.target.value+'%'});
+lv('speed',e=>{S.speed=+e.target.value;$('speedVal').textContent=fmt2(S.speed)+'×'});
+lv('fadeIn',e=>{S.fadeIn=+e.target.value;$('fadeInVal').textContent=fmt2(S.fadeIn)+'dtk'});
+lv('fadeOut',e=>{S.fadeOut=+e.target.value;$('fadeOutVal').textContent=fmt2(S.fadeOut)+'dtk'});
+lv('offset',e=>{S.offset=+e.target.value;$('offsetVal').textContent=fmt2(S.offset)+' dtk'});
+$('exportBtn').addEventListener('click',()=>{hideStatus();doExport()});
+
+drawFrame();syncTrimUI();
+</script>
 </body>
 </html>
