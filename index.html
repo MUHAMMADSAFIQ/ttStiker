@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StikerSuara — Pembuat Stiker WhatsApp Bersuara</title>
+<meta name="description" content="Buat stiker WhatsApp bersuara dari gambar, GIF, atau video. 100% lokal di browser, tanpa upload ke server.">
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "@ffmpeg/ffmpeg": "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js",
+    "@ffmpeg/util": "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <h1>🔊 StikerSuara</h1>
+    <p class="tagline">Pembuat Stiker WhatsApp Bersuara — dari gambar, GIF, atau video.</p>
+    <p class="privacy-badge">🔒 100% Lokal di Browser — file kamu tidak diupload ke server mana pun.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- status / error -->
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <!-- 1. UPLOAD MEDIA -->
+  <section class="card" id="sec-upload">
+    <h2>1. Pilih Gambar, GIF, atau Video</h2>
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Pilih file media">
+      <div class="dz-icon">📁</div>
+      <p><strong>Ketuk / Drop / Paste</strong></p>
+      <p class="muted">PNG, JPG, WebP, GIF animasi, atau klip MP4 / MOV / WebM (maks. 25 MB)</p>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden>
+    </div>
+    <p id="mediaInfo" class="muted small"></p>
+  </section>
+
+  <!-- PREVIEW -->
+  <section class="card" id="sec-preview">
+    <h2>Preview Stiker</h2>
+    <div class="preview-box">
+      <canvas id="stage" width="512" height="512" aria-label="Preview stiker 512x512"></canvas>
+    </div>
+    <div class="row">
+      <button id="playBtn" class="btn primary" disabled>▶ Putar Preview</button>
+      <button id="stopBtn" class="btn" disabled>■ Berhenti</button>
+    </div>
+    <div class="progress"><div id="playProgress" class="progress-bar" style="width:0%"></div></div>
+    <p class="muted small">Durasi output: <strong id="outDurLabel">0,00 dtk</strong> (maks. 5 detik untuk stiker WA)</p>
+  </section>
+
+  <!-- 2. SUARA -->
+  <section class="card" id="sec-audio">
+    <h2>2. Suara</h2>
+    <p class="muted small">Belum ada suara. Upload MP3 / WAV / OGG / M4A, ekstrak dari video, atau rekam langsung dari mic.</p>
+    <div class="row wrap-btns">
+      <label class="btn" for="audioInput">🎵 Upload Audio</label>
+      <input type="file" id="audioInput" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,.mp3,.wav,.ogg,.m4a" hidden>
+      <button id="extractBtn" class="btn" disabled>🎬 Ekstrak dari Video</button>
+      <button id="recordBtn" class="btn">🎙️ Rekam dari Mic</button>
+      <button id="removeAudioBtn" class="btn danger" disabled>✕ Hapus Suara</button>
+    </div>
+    <p id="audioInfo" class="muted small"></p>
+    <canvas id="wave" width="640" height="72" class="wave" hidden></canvas>
+    <p id="recStatus" class="muted small" hidden>🔴 Merekam… <span id="recTime">0,0 dtk</span> <button id="stopRecBtn" class="btn small">Berhenti &amp; Pakai</button></p>
+  </section>
+
+  <!-- 3. TRIM -->
+  <section class="card" id="sec-trim">
+    <h2>3. Potong Klip (Trim)</h2>
+    <label class="field">
+      <span>Mulai: <output id="trimStartVal">0,0 dtk</output></span>
+      <input type="range" id="trimStart" min="0" max="5" step="0.1" value="0">
+    </label>
+    <label class="field">
+      <span>Akhir: <output id="trimEndVal">5,0 dtk</output></span>
+      <input type="range" id="trimEnd" min="0" max="5" step="0.1" value="5">
+    </label>
+    <p class="muted small">Klip dipotong ke <strong id="clipDurLabel">5,0 dtk</strong>. Stiker WA hanya memakai maksimal 5 detik pertama.</p>
+  </section>
+
+  <!-- 4. TEKS & TAMPILAN -->
+  <section class="card" id="sec-look">
+    <h2>4. Teks &amp; Tampilan</h2>
+    <label class="field">
+      <span>Teks overlay</span>
+      <input type="text" id="overlayText" placeholder="Contoh: HAHAHA 😂" maxlength="60">
+    </label>
+    <div class="grid-3">
+      <label class="field">
+        <span>Posisi teks</span>
+        <select id="textPos">
+          <option value="top">Atas</option>
+          <option value="center">Tengah</option>
+          <option value="bottom" selected>Bawah</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Warna teks</span>
+        <input type="color" id="textColor" value="#ffffff">
+      </label>
+      <label class="field">
+        <span>Ukuran teks: <output id="textSizeVal">48 px</output></span>
+        <input type="range" id="textSize" min="24" max="96" step="2" value="48">
+      </label>
+    </div>
+    <div class="grid-3">
+      <label class="field">
+        <span>Mode gambar</span>
+        <select id="fitMode">
+          <option value="cover" selected>Isi penuh (crop)</option>
+          <option value="contain">Muat semua (ada latar)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Zoom: <output id="zoomVal">100%</output></span>
+        <input type="range" id="zoom" min="100" max="200" step="5" value="100">
+      </label>
+      <label class="field">
+        <span>Blur latar: <output id="blurVal">0 px</output></span>
+        <input type="range" id="blur" min="0" max="20" step="1" value="0">
+      </label>
+    </div>
+    <div class="grid-2">
+      <label class="field">
+        <span>Geser horizontal: <output id="posXVal">0%</output></span>
+        <input type="range" id="posX" min="-50" max="50" step="1" value="0">
+      </label>
+      <label class="field">
+        <span>Geser vertikal: <output id="posYVal">0%</output></span>
+        <input type="range" id="posY" min="-50" max="50" step="1" value="0">
+      </label>
+    </div>
+  </section>
+
+  <!-- 5. PENGATURAN SUARA -->
+  <section class="card" id="sec-sound">
+    <h2>5. Pengaturan Suara</h2>
+    <label class="field">
+      <span>Volume &amp; Boost: <output id="volVal">100%</output></span>
+      <input type="range" id="volume" min="0" max="200" step="5" value="100">
+    </label>
+    <label class="field">
+      <span>Speed / Pitch: <output id="speedVal">1,00×</output></span>
+      <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+    </label>
+    <label class="field">
+      <span>Fade In: <output id="fadeInVal">0,05 dtk</output></span>
+      <input type="range" id="fadeIn" min="0" max="1" step="0.01" value="0.05">
+    </label>
+    <label class="field">
+      <span>Fade Out: <output id="fadeOutVal">0,08 dtk</output></span>
+      <input type="range" id="fadeOut" min="0" max="1" step="0.01" value="0.08">
+    </label>
+    <label class="field">
+      <span>Geser Sinkronisasi (Audio Offset): <output id="offsetVal">0,00 dtk</output></span>
+      <input type="range" id="offset" min="-2" max="2" step="0.05" value="0">
+    </label>
+    <p class="muted small">Offset positif = suara mulai lebih lambat dari gambar. Offset negatif = suara mulai lebih awal.</p>
+  </section>
+
+  <!-- 6. EXPORT -->
+  <section class="card" id="sec-export">
+    <h2>6. Export untuk Stiker WA</h2>
+    <p class="muted small">Format ekspor WA: <strong>MP4 (H.264/AAC)</strong>, 512×512, maks. 5 detik.</p>
+    <button id="exportBtn" class="btn primary big" disabled>⬇ Export MP4 untuk Stiker WA</button>
+    <div class="progress"><div id="exportProgress" class="progress-bar" style="width:0%"></div></div>
+    <p id="exportStatus" class="muted small"></p>
+    <div id="result" class="result" hidden></div>
+    <div id="history" class="history" hidden>
+      <h3>Riwayat export (sesi ini)</h3>
+      <ul id="historyList"></ul>
+    </div>
+  </section>
+
+  <!-- WAJIB BACA -->
+  <section class="card warning" id="sec-wajib">
+    <h2>⚠️ WAJIB BACA — Kenapa Stiker Jadi Bisu di WhatsApp &amp; Solusinya</h2>
+    <ol>
+      <li><strong>Gunakan durasi ≤ 5 detik.</strong> Pembuat stiker WhatsApp hanya mengambil maksimal 5 detik pertama untuk stiker video.</li>
+      <li><strong>Saat memasukkan lewat <em>Stiker → Buat (+)</em> di WA:</strong> setelah memilih file MP4 ini dari Galeri, perhatikan bagian <strong>ATAS</strong> layar editor stiker WA. Jika ada <strong>ikon Gelombang Suara / Audio (🔊)</strong>, ketuk ikon tersebut lalu pilih <strong>“Suara Asli Video”</strong>.</li>
+      <li><strong>Jika di bagian atas editor stiker WA kamu TIDAK ada ikon Suara/Audio sama sekali,</strong> artinya akun WhatsApp kamu belum kebagian fitur Sound Sticker Beta dari Meta — WA otomatis membuang semua suara video dan mengubahnya jadi stiker WebP bisu. Coba update WhatsApp ke versi terbaru dan tunggu giliran beta.</li>
+    </ol>
+  </section>
+
+  <footer class="footer">
+    <p>🔒 <strong>Privasi: 100% Lokal di Browser.</strong> Semua proses — potong, efek, dan convert MP4 — berjalan di perangkatmu. Tidak ada file yang diupload ke server.</p>
+    <p class="muted small">StikerSuara v1 — dibuat untuk GitHub Pages. Butuh galeri publik? Itu butuh backend (rencana v2).</p>
+  </footer>
+</main>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
