@@ -1322,9 +1322,24 @@
           • Saat memasukkan di WA via <em>Stiker → Buat (+)</em>, ketuk ikon <strong>🔊 Audio</strong> di bagian atas lalu pilih <strong>Suara Asli Video</strong>.
         </div>
 
+        <!-- Mode Ekspor Selection -->
+        <div class="sub-card" style="padding:10px 12px">
+          <div class="section-head" style="margin-bottom:6px">
+            <span class="group-label">Kecepatan Render:</span>
+            <span class="pill-badge" id="exportModeBadge" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent)">⚡ Instan (5 Detik)</span>
+          </div>
+          <div class="segmented-row" id="export-mode-seg" style="grid-template-columns:1fr 1fr">
+            <button type="button" class="seg-btn active" data-emode="fast">⚡ Cepat Kilat (5s)</button>
+            <button type="button" class="seg-btn" data-emode="ffmpeg">⚙️ FFmpeg H.264</button>
+          </div>
+          <p id="export-mode-desc" style="font-size:0.73rem;color:var(--ink-muted);margin-top:4px">
+            🚀 Mode Cepat: Selesai persis sesuai durasi stiker (0 detik jeda konversi).
+          </p>
+        </div>
+
         <!-- Export Action & Progress -->
         <button type="button" class="btn btn-primary btn-lg" id="exportBtn" disabled>
-          ⬇ Export MP4 Stiker WhatsApp
+          ⬇ Export Stiker WhatsApp
         </button>
 
         <div class="progress-track hidden" id="exportProgressWrap" style="height:8px">
@@ -1943,12 +1958,6 @@
         });
       }
     }
-    // Preload saat browser senggang
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(preloadFFmpeg, { timeout: 3000 });
-    } else {
-      setTimeout(preloadFFmpeg, 2500);
-    }
 
     async function getFFmpeg(onProgress) {
       if (ffmpeg) return ffmpeg;
@@ -1959,7 +1968,24 @@
       return ffmpeg;
     }
 
-    async function recordSticker() {
+    function getBestRecordMime() {
+      const candidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) {
+          return c;
+        }
+      }
+      return '';
+    }
+
+    async function recordSticker(onProgress) {
       const dur = outputDuration();
       const actx = await resumeAudio();
       // 25 FPS sangat pas untuk stiker WA 512x512 dan hemat CPU
@@ -1969,7 +1995,9 @@
       const tracks = [...canvasStream.getVideoTracks()];
       if (ad) tracks.push(...ad.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
-      const rec = new MediaRecorder(stream, { videoBitsPerSecond: 4_000_000 });
+
+      const mime = getBestRecordMime();
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 3_500_000 } : { videoBitsPerSecond: 3_500_000 });
       const chunks = [];
       rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
       const stopped = new Promise((res) => { rec.onstop = res; });
@@ -1987,13 +2015,20 @@
       while (playing && Date.now() < dl) {
         drawFrame();
         const t = (performance.now() - clockStart) / 1000;
+        if (onProgress) {
+          const pct = Math.min(98, Math.round((t / dur) * 100));
+          onProgress(pct, `Merekam stiker... ${t.toFixed(1)}s / ${dur.toFixed(1)}s`);
+        }
         if (t >= dur) break;
         await sleep(35);
       }
       if (rec.state !== 'inactive') rec.stop();
       await stopped;
       stopPlayback();
-      return new Blob(chunks, { type: 'video/webm' });
+      return {
+        blob: new Blob(chunks, { type: rec.mimeType || mime || 'video/webm' }),
+        mimeType: rec.mimeType || mime || 'video/webm'
+      };
     }
 
     /* History Management */
@@ -2104,6 +2139,35 @@
       showToast('Semua riwayat dibersihkan');
     });
 
+    /* Mode Ekspor Toggle */
+    let currentExportMode = 'fast';
+    document.querySelectorAll('#export-mode-seg .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#export-mode-seg .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentExportMode = btn.getAttribute('data-emode');
+
+        const badge = $('exportModeBadge');
+        const desc = $('export-mode-desc');
+        if (currentExportMode === 'fast') {
+          badge.textContent = '⚡ Instan (5 Detik)';
+          badge.style.background = 'var(--accent-soft)';
+          badge.style.color = 'var(--accent)';
+          badge.style.borderColor = 'var(--accent)';
+          desc.textContent = '🚀 Mode Cepat: Selesai persis sesuai durasi stiker (0 detik jeda konversi).';
+          showToast('Mode Cepat Kilat aktif ⚡');
+        } else {
+          badge.textContent = '⚙️ FFmpeg H.264 (Butuh download)';
+          badge.style.background = 'var(--yellow)';
+          badge.style.color = 'var(--yellow-ink)';
+          badge.style.borderColor = 'var(--yellow)';
+          desc.textContent = '⚙️ Mode FFmpeg: Mengonversi ulang via WASM (unduh ~30MB saat pertama kali).';
+          showToast('Mode FFmpeg aktif');
+          preloadFFmpeg();
+        }
+      });
+    });
+
     async function doExport() {
       if (!S.mediaEl || busy) return;
       busy = true;
@@ -2120,59 +2184,64 @@
       };
 
       try {
-        setProg(20, 'Merekam stiker (0-100%)...');
-        const webm = await recordSticker();
+        setProg(5, 'Mulai merekam stiker...');
+        const recordRes = await recordSticker((pct, msg) => {
+          setProg(pct, msg);
+        });
 
-        setProg(60, 'Mengonversi ke MP4 H.264/AAC super cepat...');
-        let mp4 = null;
-        try {
-          const ff = await getFFmpeg((p) => setProg(60 + Math.round(p * 35), `Mengubah ke MP4... ${Math.round(p * 100)}%`));
-          const { fetchFile } = await import('@ffmpeg/util');
-          await ff.writeFile('in.webm', await fetchFile(webm));
+        let finalBlob = recordRes.blob;
+        const isNativeMP4 = recordRes.mimeType.includes('mp4');
+        let outName = `stiker-suara-${Date.now().toString().slice(-4)}.mp4`;
 
-          // Parameter ultrafast & tune fastdecode agar proses instan!
-          const args = [
-            '-i', 'in.webm',
-            '-c:v', 'libx264',
-            '-preset', 'ultrafast',
-            '-tune', 'fastdecode',
-            '-crf', '26',
-            '-pix_fmt', 'yuv420p',
-            '-r', '25'
-          ];
-          if (S.audioBuffer && !S.isMuted) {
-            args.push('-c:a', 'aac', '-b:a', '96k');
-          } else {
-            args.push('-an');
+        // Jika user memilih mode FFmpeg ATAU ingin transcode paksa
+        if (currentExportMode === 'ffmpeg') {
+          setProg(60, 'Mengonversi ke MP4 H.264...');
+          try {
+            const ff = await getFFmpeg((p) => setProg(60 + Math.round(p * 35), `Mengubah ke MP4... ${Math.round(p * 100)}%`));
+            const { fetchFile } = await import('@ffmpeg/util');
+            await ff.writeFile('in.webm', await fetchFile(recordRes.blob));
+
+            const args = [
+              '-i', 'in.webm',
+              '-c:v', 'libx264',
+              '-preset', 'ultrafast',
+              '-tune', 'fastdecode',
+              '-crf', '26',
+              '-pix_fmt', 'yuv420p',
+              '-r', '25'
+            ];
+            if (S.audioBuffer && !S.isMuted) {
+              args.push('-c:a', 'aac', '-b:a', '96k');
+            } else {
+              args.push('-an');
+            }
+            args.push('-movflags', '+faststart', 'out.mp4');
+
+            await ff.exec(args);
+            const data = await ff.readFile('out.mp4');
+            if (data && data.length > 0) {
+              finalBlob = new Blob([data], { type: 'video/mp4' });
+            }
+            await ff.deleteFile('in.webm');
+            await ff.deleteFile('out.mp4');
+          } catch (e) {
+            console.warn('FFmpeg transcode dilewati, memakai hasil rekaman langsung:', e);
           }
-          args.push('-movflags', '+faststart', 'out.mp4');
-
-          await ff.exec(args);
-          const data = await ff.readFile('out.mp4');
-          if (data && data.length > 0) {
-            mp4 = new Blob([data], { type: 'video/mp4' });
-          }
-          await ff.deleteFile('in.webm');
-          await ff.deleteFile('out.mp4');
-        } catch (e) {
-          console.warn('Konversi MP4 fallback:', e);
         }
 
-        const outBlob = mp4 || webm;
-        const outName = mp4 ? `stiker-suara-${Date.now().toString().slice(-4)}.mp4` : `stiker-suara-${Date.now().toString().slice(-4)}.webm`;
-        const url = URL.createObjectURL(outBlob);
+        const url = URL.createObjectURL(finalBlob);
         const resEl = $('result');
         resEl.style.display = 'block';
         resEl.innerHTML = `
-          <strong>✅ Berhasil! File ${mp4 ? 'MP4' : 'WebM'} Siap:</strong><br />
-          Ukuran: ${(outBlob.size / 1048576).toFixed(2)} MB · Durasi: ${fmt2(outputDuration())}s<br />
+          <strong>✅ Berhasil! File Stiker Siap:</strong><br />
+          Ukuran: ${(finalBlob.size / 1048576).toFixed(2)} MB · Durasi: ${fmt2(outputDuration())}s<br />
           <a href="${url}" download="${outName}" style="display:inline-block;margin-top:6px">⬇ Unduh ${outName} Sekarang</a>
         `;
         setProg(100, 'Selesai! 🎉');
-        showToast('Ekspor stiker selesai!');
+        showToast('Stiker siap diunduh! ⚡');
 
         // Simpan ke riwayat galeri stiker
-        addToHistory(outBlob, outName, outputDuration(), thumbDataUrl);
+        addToHistory(finalBlob, outName, outputDuration(), thumbDataUrl);
       } catch (e) {
         showToast('Gagal ekspor: ' + e.message);
         setProg(0, '');
