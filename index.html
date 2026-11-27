@@ -1949,23 +1949,37 @@
     }
 
     /* FFmpeg Export with Preload & Ultrafast Preset */
+    // Satu promise loading bersama (preload + export) supaya tidak ada dua
+    // load paralel, dan handler progress selalu terpasang. Load diberi
+    // timeout: kalau unduhan ~30MB macet, jangan gantung selamanya.
+    const FF_LOAD_TIMEOUT_MS = 120000;
     let ffmpegLoadingPromise = null;
+    let ffmpegProgressCb = null;
     function preloadFFmpeg() {
-      if (!ffmpeg && !ffmpegLoadingPromise) {
-        ffmpegLoadingPromise = getFFmpeg().catch((err) => {
+      if (!ffmpegLoadingPromise) {
+        ffmpegLoadingPromise = loadFFmpeg().catch((err) => {
           console.warn('Preload FFmpeg background tertunda:', err);
+          ffmpeg = null;
           ffmpegLoadingPromise = null;
+          throw err;
         });
       }
+      return ffmpegLoadingPromise;
     }
-
-    async function getFFmpeg(onProgress) {
-      if (ffmpeg) return ffmpeg;
+    async function loadFFmpeg() {
       const { FFmpeg } = await import('@ffmpeg/ffmpeg');
-      ffmpeg = new FFmpeg();
-      ffmpeg.on('progress', ({ progress }) => { if (onProgress) onProgress(progress); });
-      await ffmpeg.load({ coreURL: CORE_URL, wasmURL: WASM_URL });
-      return ffmpeg;
+      const inst = new FFmpeg();
+      // Satu handler permanen yang meneruskan ke callback aktif saat ini.
+      inst.on('progress', ({ progress }) => { if (ffmpegProgressCb) ffmpegProgressCb(progress); });
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout unduh mesin FFmpeg (~30MB)')), FF_LOAD_TIMEOUT_MS));
+      await Promise.race([inst.load({ coreURL: CORE_URL, wasmURL: WASM_URL }), timeout]);
+      ffmpeg = inst;
+      return inst;
+    }
+    async function getFFmpeg(onProgress) {
+      if (onProgress) ffmpegProgressCb = onProgress;
+      if (ffmpeg) return ffmpeg;
+      return preloadFFmpeg();
     }
 
     function getBestRecordMime() {
@@ -2195,9 +2209,10 @@
 
         // Jika user memilih mode FFmpeg ATAU ingin transcode paksa
         if (currentExportMode === 'ffmpeg') {
-          setProg(60, 'Mengonversi ke MP4 H.264...');
+          setProg(60, 'Mengunduh mesin convert FFmpeg (~30MB, pertama kali)...');
           try {
             const ff = await getFFmpeg((p) => setProg(60 + Math.round(p * 35), `Mengubah ke MP4... ${Math.round(p * 100)}%`));
+            setProg(60, 'Mengonversi ke MP4 H.264...');
             const { fetchFile } = await import('@ffmpeg/util');
             await ff.writeFile('in.webm', await fetchFile(recordRes.blob));
 
@@ -2226,6 +2241,7 @@
             await ff.deleteFile('out.mp4');
           } catch (e) {
             console.warn('FFmpeg transcode dilewati, memakai hasil rekaman langsung:', e);
+            showToast('Convert FFmpeg gagal/timout, memakai hasil rekaman langsung');
           }
         }
 
