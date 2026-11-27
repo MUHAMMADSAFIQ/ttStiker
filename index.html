@@ -167,6 +167,27 @@
       align-items: center;
       gap: 6px;
     }
+    .donate-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--yellow);
+      color: var(--yellow-ink);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.1s var(--ease-out), filter 0.12s;
+    }
+    .donate-btn:active {
+      transform: scale(0.95);
+    }
+    .donate-btn:hover {
+      filter: brightness(1.06);
+    }
     .icon-btn {
       width: 36px;
       height: 36px;
@@ -880,6 +901,11 @@
         </div>
       </a>
       <div class="top-actions">
+        <!-- Donate Button -->
+        <button type="button" class="donate-btn" id="btn-donate" title="Dukung Pengembang">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Donate</span>
+        </button>
         <!-- Theme Toggle -->
         <button type="button" class="icon-btn" id="btn-theme" title="Ganti Mode Terang/Gelap">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -1239,6 +1265,29 @@
     </div>
   </div>
 
+  <!-- Modal: Donate QRIS -->
+  <div class="modal-backdrop" id="modal-donate">
+    <div class="modal-card" style="text-align:center;max-width:380px">
+      <div class="modal-head">
+        <h3 class="modal-title">Dukung Pengembang ❤️</h3>
+        <button type="button" class="icon-btn" id="btn-close-donate">✕</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--ink-muted);margin:0">
+        Traktir kopi atau dukung pengembangan fitur StikerSuara via QRIS:
+      </p>
+      <div style="background:#fff;border:1.5px solid var(--border-strong);border-radius:14px;padding:10px;margin:4px auto;box-shadow:var(--shadow-sm)">
+        <img src="./qris.jpg" alt="QRIS skyzo, Service" style="width:100%;max-width:260px;height:auto;display:block;border-radius:8px" />
+      </div>
+      <p style="font-size:0.75rem;color:var(--ink-soft);margin:0">
+        Merchant: <strong>skyzo, Service</strong> (NMID: ID1026640692772)<br>
+        Bisa scan via GoPay, OVO, DANA, ShopeePay, BCA, dll.
+      </p>
+      <a href="./qris.jpg" download="qris-stikersuara.jpg" class="btn btn-primary btn-sm" style="margin-top:2px">
+        ⬇ Simpan Gambar QRIS
+      </a>
+    </div>
+  </div>
+
   <script type="module">
     /* =========================================================
        StikerSuara LITE Ultra-Polished Studio
@@ -1325,6 +1374,11 @@
     $('btn-wa-guide').addEventListener('click', () => modalWA.classList.add('show'));
     $('btn-close-modal').addEventListener('click', () => modalWA.classList.remove('show'));
     $('btn-ok-guide').addEventListener('click', () => modalWA.classList.remove('show'));
+
+    /* Donate Modal */
+    const modalDonate = $('modal-donate');
+    $('btn-donate').addEventListener('click', () => modalDonate.classList.add('show'));
+    $('btn-close-donate').addEventListener('click', () => modalDonate.classList.remove('show'));
 
     /* Tab Switcher */
     document.querySelectorAll('.tab-btn').forEach((btn) => {
