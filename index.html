@@ -866,6 +866,102 @@
       box-shadow: var(--shadow-md);
       animation: toastIn 0.2s var(--ease-out);
     }
+
+    /* History Section */
+    .history-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .history-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .history-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      animation: popIn 0.2s var(--ease-out);
+    }
+    .history-thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .history-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .history-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      backdrop-filter: blur(2px);
+    }
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .history-actions .btn {
+      flex: 1;
+      min-height: 30px;
+      font-size: 0.74rem;
+      padding: 0 6px;
+      border-radius: 8px;
+    }
+      color: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      animation: toastIn 0.2s var(--ease-out);
+    }
     @keyframes toastIn {
       from { transform: translateY(-10px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -1240,6 +1336,15 @@
         <div id="result" class="result-box"></div>
       </div>
 
+    </section>
+
+    <!-- History Section: Riwayat Stiker Saya -->
+    <section class="history-section hidden" id="historySection">
+      <div class="history-head">
+        <h3 class="history-title">📦 Riwayat Stiker Saya (<span id="historyCount">0</span>)</h3>
+        <button type="button" class="reset-btn" id="btnClearHistory">Hapus Semua</button>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
     </section>
 
     <footer class="foot">
@@ -1828,7 +1933,23 @@
       else if (!playing) drawFrame();
     }
 
-    /* FFmpeg Export */
+    /* FFmpeg Export with Preload & Ultrafast Preset */
+    let ffmpegLoadingPromise = null;
+    function preloadFFmpeg() {
+      if (!ffmpeg && !ffmpegLoadingPromise) {
+        ffmpegLoadingPromise = getFFmpeg().catch((err) => {
+          console.warn('Preload FFmpeg background tertunda:', err);
+          ffmpegLoadingPromise = null;
+        });
+      }
+    }
+    // Preload saat browser senggang
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(preloadFFmpeg, { timeout: 3000 });
+    } else {
+      setTimeout(preloadFFmpeg, 2500);
+    }
+
     async function getFFmpeg(onProgress) {
       if (ffmpeg) return ffmpeg;
       const { FFmpeg } = await import('@ffmpeg/ffmpeg');
@@ -1841,13 +1962,14 @@
     async function recordSticker() {
       const dur = outputDuration();
       const actx = await resumeAudio();
-      const canvasStream = stage.captureStream(30);
+      // 25 FPS sangat pas untuk stiker WA 512x512 dan hemat CPU
+      const canvasStream = stage.captureStream(25);
       let ad = null;
       if (S.audioBuffer && !S.isMuted) ad = actx.createMediaStreamDestination();
       const tracks = [...canvasStream.getVideoTracks()];
       if (ad) tracks.push(...ad.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
-      const rec = new MediaRecorder(stream, { videoBitsPerSecond: 8_000_000 });
+      const rec = new MediaRecorder(stream, { videoBitsPerSecond: 4_000_000 });
       const chunks = [];
       rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
       const stopped = new Promise((res) => { rec.onstop = res; });
@@ -1859,20 +1981,128 @@
         S.mediaEl.play().catch(() => {});
       }
       if (S.audioBuffer && !S.isMuted) activeGraph = buildAudioGraph(ad);
-      rec.start(250);
+      rec.start(100);
 
-      const dl = Date.now() + dur * 1000 + 2000;
+      const dl = Date.now() + dur * 1000 + 1500;
       while (playing && Date.now() < dl) {
         drawFrame();
         const t = (performance.now() - clockStart) / 1000;
         if (t >= dur) break;
-        await sleep(30);
+        await sleep(35);
       }
       if (rec.state !== 'inactive') rec.stop();
       await stopped;
       stopPlayback();
       return new Blob(chunks, { type: 'video/webm' });
     }
+
+    /* History Management */
+    const stickerHistory = [];
+    let currentPreviewAudio = null;
+
+    function addToHistory(blob, filename, dur, thumbDataUrl) {
+      const item = {
+        id: 'stk_' + Date.now(),
+        blob,
+        url: URL.createObjectURL(blob),
+        filename,
+        dur,
+        sizeMB: (blob.size / 1048576).toFixed(2),
+        thumb: thumbDataUrl,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      stickerHistory.unshift(item);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const section = $('historySection');
+      const grid = $('historyGrid');
+      const countEl = $('historyCount');
+      if (!section || !grid) return;
+
+      if (stickerHistory.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      countEl.textContent = stickerHistory.length;
+      grid.innerHTML = '';
+
+      stickerHistory.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div class="history-thumb-box">
+            <img src="${item.thumb}" alt="Stiker" />
+            <span class="history-badge">⏱ ${fmt1(item.dur)}s</span>
+          </div>
+          <div class="history-meta">
+            <span>${item.sizeMB} MB</span>
+            <span>${item.time}</span>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="btn btn-secondary btn-sm btn-play-hist" data-id="${item.id}" title="Putar">
+              ▶ Putar
+            </button>
+            <a href="${item.url}" download="${item.filename}" class="btn btn-primary btn-sm" title="Unduh">
+              ⬇ Unduh
+            </a>
+            <button type="button" class="icon-btn btn-del-hist" data-id="${item.id}" style="width:30px;height:30px;flex:none" title="Hapus">
+              ✕
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Event listener tombol riwayat
+      grid.querySelectorAll('.btn-play-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const found = stickerHistory.find((x) => x.id === id);
+          if (!found) return;
+
+          if (currentPreviewAudio) {
+            currentPreviewAudio.pause();
+            currentPreviewAudio = null;
+            document.querySelectorAll('.btn-play-hist').forEach((b) => b.textContent = '▶ Putar');
+          }
+
+          const vid = document.createElement('video');
+          vid.src = found.url;
+          vid.playsInline = true;
+          vid.onended = () => {
+            btn.textContent = '▶ Putar';
+            currentPreviewAudio = null;
+          };
+          btn.textContent = '⏸ Jeda';
+          vid.play().catch(() => {});
+          currentPreviewAudio = vid;
+        });
+      });
+
+      grid.querySelectorAll('.btn-del-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const idx = stickerHistory.findIndex((x) => x.id === id);
+          if (idx !== -1) {
+            URL.revokeObjectURL(stickerHistory[idx].url);
+            stickerHistory.splice(idx, 1);
+            renderHistory();
+            showToast('Stiker dihapus dari riwayat');
+          }
+        });
+      });
+    }
+
+    $('btnClearHistory').addEventListener('click', () => {
+      stickerHistory.forEach((x) => URL.revokeObjectURL(x.url));
+      stickerHistory.length = 0;
+      renderHistory();
+      showToast('Semua riwayat dibersihkan');
+    });
 
     async function doExport() {
       if (!S.mediaEl || busy) return;
@@ -1881,25 +2111,42 @@
       $('result').style.display = 'none';
       $('exportProgressWrap').classList.remove('hidden');
 
+      // Ambil snapshot gambar kanvas saat ini untuk thumbnail riwayat
+      const thumbDataUrl = stage.toDataURL('image/jpeg', 0.85);
+
       const setProg = (pct, msg) => {
         $('exportProgress').style.width = pct + '%';
         if (msg) $('exportStatus').textContent = msg;
       };
 
       try {
-        setProg(15, 'Merekam stiker...');
+        setProg(20, 'Merekam stiker (0-100%)...');
         const webm = await recordSticker();
 
-        setProg(50, 'Memuat mesin konversi MP4...');
+        setProg(60, 'Mengonversi ke MP4 H.264/AAC super cepat...');
         let mp4 = null;
         try {
-          const ff = await getFFmpeg((p) => setProg(50 + Math.round(p * 45), `Mengubah ke MP4... ${Math.round(p * 100)}%`));
+          const ff = await getFFmpeg((p) => setProg(60 + Math.round(p * 35), `Mengubah ke MP4... ${Math.round(p * 100)}%`));
           const { fetchFile } = await import('@ffmpeg/util');
           await ff.writeFile('in.webm', await fetchFile(webm));
-          const args = ['-i', 'in.webm', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30'];
-          if (S.audioBuffer && !S.isMuted) args.push('-c:a', 'aac', '-b:a', '128k');
-          else args.push('-an');
+
+          // Parameter ultrafast & tune fastdecode agar proses instan!
+          const args = [
+            '-i', 'in.webm',
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast',
+            '-tune', 'fastdecode',
+            '-crf', '26',
+            '-pix_fmt', 'yuv420p',
+            '-r', '25'
+          ];
+          if (S.audioBuffer && !S.isMuted) {
+            args.push('-c:a', 'aac', '-b:a', '96k');
+          } else {
+            args.push('-an');
+          }
           args.push('-movflags', '+faststart', 'out.mp4');
+
           await ff.exec(args);
           const data = await ff.readFile('out.mp4');
           if (data && data.length > 0) {
@@ -1912,7 +2159,7 @@
         }
 
         const outBlob = mp4 || webm;
-        const outName = mp4 ? 'stiker-wa.mp4' : 'stiker-wa.webm';
+        const outName = mp4 ? `stiker-suara-${Date.now().toString().slice(-4)}.mp4` : `stiker-suara-${Date.now().toString().slice(-4)}.webm`;
         const url = URL.createObjectURL(outBlob);
         const resEl = $('result');
         resEl.style.display = 'block';
@@ -1923,6 +2170,9 @@
         `;
         setProg(100, 'Selesai! 🎉');
         showToast('Ekspor stiker selesai!');
+
+        // Simpan ke riwayat galeri stiker
+        addToHistory(outBlob, outName, outputDuration(), thumbDataUrl);
       } catch (e) {
         showToast('Gagal ekspor: ' + e.message);
         setProg(0, '');
