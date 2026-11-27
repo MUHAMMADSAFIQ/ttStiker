@@ -2,8 +2,9 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>StikerSuara — Sound Stiker WhatsApp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>StikerSuara — Pembuat Sound Stiker WhatsApp</title>
+  <meta name="description" content="Buat stiker WhatsApp bersuara dari gambar, GIF, atau video klip. 100% lokal di browser tanpa server." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -84,6 +85,8 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .mono {
@@ -106,11 +109,12 @@
       z-index: 35;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
     }
     .top-bar-inner {
-      max-width: 520px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -119,25 +123,25 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: inherit;
     }
     .brand-icon {
-      width: 32px;
-      height: 32px;
-      background: var(--accent);
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #10B981, var(--accent));
       color: #fff;
-      border-radius: 9px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
     }
     .brand-title {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
@@ -153,7 +157,7 @@
       letter-spacing: 0.04em;
     }
     .brand-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--ink-soft);
       display: block;
@@ -174,7 +178,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.12s, transform 0.1s var(--ease-out);
+    }
+    .icon-btn:active {
+      transform: scale(0.94);
     }
     .icon-btn:hover {
       background: var(--surface-alt);
@@ -187,10 +194,10 @@
 
     /* Main Studio Container */
     .studio-wrap {
-      max-width: 520px;
+      max-width: 500px;
       width: 100%;
-      margin: 10px auto 24px;
-      padding: 0 12px;
+      margin: 8px auto 20px;
+      padding: 0 10px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -201,7 +208,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
-      padding: 12px;
+      padding: 10px;
     }
 
     /* Mat Header */
@@ -220,10 +227,20 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
     }
     .sound-pill-btn {
       min-height: 28px;
-      padding: 0 9px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -232,8 +249,9 @@
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
+      transition: background 0.12s;
     }
     .sound-pill-btn.active {
       background: var(--yellow);
@@ -260,20 +278,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, transform 0.2s var(--ease-out);
     }
     .sticker-mat.drag-over {
       border-color: var(--accent);
+      border-style: solid;
       background-color: var(--accent-soft);
+      transform: scale(1.01);
     }
 
     /* Registration Marks */
     .reg-mark {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border-color: var(--ink-soft);
-      opacity: 0.4;
+      opacity: 0.45;
       pointer-events: none;
       z-index: 3;
     }
@@ -286,7 +306,7 @@
     .dropzone {
       width: 100%;
       height: 100%;
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -294,14 +314,14 @@
       text-align: center;
       gap: 10px;
       cursor: pointer;
-      background: radial-gradient(circle at center, rgba(255,255,255,0.85), rgba(250,248,244,0.7));
+      background: radial-gradient(circle at center, rgba(255,255,255,0.92), rgba(250,248,244,0.75));
     }
     [data-theme="dark"] .dropzone {
-      background: radial-gradient(circle at center, rgba(30,30,28,0.88), rgba(20,20,19,0.78));
+      background: radial-gradient(circle at center, rgba(30,30,28,0.9), rgba(20,20,19,0.8));
     }
     .sticker-sample-icon {
-      width: 62px;
-      height: 62px;
+      width: 64px;
+      height: 64px;
       border-radius: 18px;
       background: var(--surface);
       border: 2px solid var(--border);
@@ -311,7 +331,11 @@
       align-items: center;
       justify-content: center;
       transform: rotate(-3deg);
-      font-size: 1.8rem;
+      font-size: 2rem;
+      transition: transform 0.2s var(--ease-out);
+    }
+    .dropzone:hover .sticker-sample-icon {
+      transform: rotate(0deg) scale(1.05);
     }
     .sticker-mini-tag {
       font-size: 0.68rem;
@@ -323,7 +347,7 @@
       color: var(--yellow-ink);
     }
     .dropzone-title {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -331,11 +355,12 @@
       font-size: 0.8rem;
       color: var(--ink-muted);
       max-width: 32ch;
+      line-height: 1.4;
     }
     .dropzone-btns {
       display: flex;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Canvas Stage */
@@ -362,19 +387,20 @@
       bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(24, 24, 27, 0.7);
+      background: rgba(24, 24, 27, 0.72);
       color: #fff;
       font-size: 0.65rem;
       font-weight: 600;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
+      backdrop-filter: blur(4px);
     }
 
     /* Playback Bar */
     .playback-wrap {
-      margin-top: 10px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -390,7 +416,7 @@
     .pb-slot-right { justify-self: end; }
 
     .play-btn {
-      min-height: 38px;
+      min-height: 40px;
       padding: 0 18px;
       border-radius: 999px;
       border: none;
@@ -402,8 +428,8 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.1s var(--ease-out);
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35);
+      transition: transform 0.1s var(--ease-out), background 0.15s;
     }
     .play-btn:active:not(:disabled) {
       transform: scale(0.96);
@@ -411,10 +437,11 @@
     .play-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
     .toggle-pill {
       min-height: 34px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -425,6 +452,7 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
+      transition: background 0.15s;
     }
     .toggle-pill.active {
       background: var(--accent-soft);
@@ -439,6 +467,7 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       overflow: hidden;
+      cursor: pointer;
     }
     .progress-fill {
       height: 100%;
@@ -459,22 +488,26 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
-      padding: 4px;
+      padding: 3px;
       border-radius: 12px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .tab-btn {
-      min-height: 36px;
+      min-height: 38px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: transparent;
       color: var(--ink-muted);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.12s, color 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.12s, color 0.12s, transform 0.1s;
     }
     .tab-btn.active {
       background: var(--surface);
@@ -486,7 +519,7 @@
     .tab-panel {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .tab-panel.active {
       display: flex;
@@ -506,20 +539,21 @@
       gap: 6px;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.1s var(--ease-out), background 0.15s;
+      transition: transform 0.1s var(--ease-out), background 0.15s, border-color 0.15s;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sm { min-height: 34px; padding: 0 11px; font-size: 0.78rem; border-radius: 9px; }
     .btn-lg { min-height: 46px; width: 100%; font-size: 0.95rem; border-radius: 13px; }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25); }
     .btn-primary:hover:not(:disabled) { background: var(--accent-bright); }
     .btn-secondary { background: var(--surface-alt); border-color: var(--border-strong); color: var(--ink); }
     .btn-ghost { background: transparent; border-color: var(--border); color: var(--ink); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
 
-    .control-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .slider-field { display: flex; flex-direction: column; gap: 4px; }
+    .control-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .control-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .slider-field { display: flex; flex-direction: column; gap: 3px; }
     .field-head {
       display: flex;
       justify-content: space-between;
@@ -534,7 +568,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 28px;
+      height: 26px;
       background: transparent;
       cursor: pointer;
       margin: 0;
@@ -546,23 +580,23 @@
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--surface);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-      margin-top: -7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      margin-top: -6px;
     }
 
     .sub-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: var(--surface-alt);
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .section-head {
       display: flex;
@@ -570,20 +604,20 @@
       justify-content: space-between;
     }
     .group-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--ink-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .reset-btn {
-      min-height: 26px;
+      min-height: 24px;
       padding: 0 8px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink-muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -597,8 +631,8 @@
     }
     .accordion-summary {
       list-style: none;
-      min-height: 42px;
-      padding: 10px 12px;
+      min-height: 40px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -608,7 +642,7 @@
       color: var(--ink);
     }
     .accordion-summary::-webkit-details-marker { display: none; }
-    .acc-chevron { transition: transform 0.2s; }
+    .acc-chevron { transition: transform 0.2s var(--ease-out); font-size: 0.9rem; }
     .accordion-card[open] .acc-chevron { transform: rotate(180deg); }
     .accordion-body {
       padding: 10px 12px 12px;
@@ -630,6 +664,10 @@
       padding: 0 10px;
       font-size: 0.85rem;
     }
+    .text-input:focus, .mini-select:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
     .swatch-row { display: flex; align-items: center; gap: 6px; }
     .swatch {
       width: 26px;
@@ -637,7 +675,9 @@
       border-radius: 50%;
       border: 2px solid var(--border-strong);
       cursor: pointer;
+      transition: transform 0.1s;
     }
+    .swatch:hover { transform: scale(1.1); }
     .swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
     .color-picker-mini {
       width: 28px;
@@ -656,7 +696,7 @@
       gap: 4px;
     }
     .seg-btn {
-      min-height: 34px;
+      min-height: 32px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -664,6 +704,7 @@
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.12s, color 0.12s;
     }
     .seg-btn.active {
       background: var(--accent-soft);
@@ -717,10 +758,10 @@
       border-left: 4px solid var(--yellow);
       border-radius: 10px;
       background: var(--surface-alt);
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-size: 0.78rem;
       color: var(--ink-muted);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     /* Result Box */
@@ -731,11 +772,12 @@
       background: var(--accent-soft);
       border-radius: 12px;
       display: none;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      animation: popIn 0.2s var(--ease-out);
     }
     .result-box a {
       color: var(--accent);
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: underline;
     }
 
@@ -745,7 +787,7 @@
       inset: 0;
       z-index: 60;
       background: rgba(24, 24, 27, 0.6);
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -763,6 +805,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      animation: popIn 0.2s var(--ease-out);
     }
     .modal-head {
       display: flex;
@@ -780,17 +823,51 @@
       color: var(--ink-muted);
     }
 
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--ink);
+      color: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      animation: toastIn 0.2s var(--ease-out);
+    }
+    @keyframes toastIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
     /* Footer */
     .foot {
       text-align: center;
       font-size: 0.74rem;
       color: var(--ink-soft);
-      padding: 10px 0 20px;
+      padding: 8px 0 20px;
     }
     .foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
 
   <!-- Top Bar -->
   <header class="top-bar">
@@ -804,12 +881,12 @@
       </a>
       <div class="top-actions">
         <!-- Theme Toggle -->
-        <button type="button" class="icon-btn" id="btn-theme" title="Ganti Tema">
+        <button type="button" class="icon-btn" id="btn-theme" title="Ganti Mode Terang/Gelap">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
         <!-- WA Guide -->
-        <button type="button" class="icon-btn" id="btn-wa-guide" title="Panduan Stiker WA">
+        <button type="button" class="icon-btn" id="btn-wa-guide" title="Panduan Pasang di WA">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </button>
       </div>
@@ -841,7 +918,10 @@
           <h1 class="dropzone-title">Pilih Media Stiker</h1>
           <p class="dropzone-desc">PNG, JPG, WebP, GIF animasi, atau klip MP4/MOV/WebM (maks. 25 MB).</p>
           <div class="dropzone-btns">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-pick-file">Pilih File</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-pick-file">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Pilih File
+            </button>
           </div>
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm" hidden />
         </div>
@@ -849,7 +929,7 @@
         <!-- Canvas Stage -->
         <div class="canvas-stage hidden" id="canvas-stage">
           <canvas id="stage" width="512" height="512"></canvas>
-          <div class="canvas-hint">Drag untuk geser posisi • Zoom di tab Crop</div>
+          <div class="canvas-hint">Geser gambar langsung di sini • Scroll zoom</div>
         </div>
       </div>
 
@@ -874,16 +954,16 @@
           <span id="time-current">0.00s</span>
           <span id="time-total">0.00s</span>
         </div>
-        <div class="progress-track">
+        <div class="progress-track" id="progressTrack">
           <div class="progress-fill" id="playProgress"></div>
         </div>
       </div>
 
       <!-- Docked 3 Tabs -->
       <div class="tab-bar-docked" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="visual">Crop &amp; Edit</button>
-        <button type="button" class="tab-btn" data-tab="audio">Suara &amp; Trim</button>
-        <button type="button" class="tab-btn" data-tab="export">Ekspor WA</button>
+        <button type="button" class="tab-btn active" data-tab="visual">✂️ Crop &amp; Edit</button>
+        <button type="button" class="tab-btn" data-tab="audio">🔊 Suara &amp; Trim</button>
+        <button type="button" class="tab-btn" data-tab="export">⬇️ Ekspor WA</button>
       </div>
     </section>
 
@@ -894,7 +974,7 @@
       <div class="tab-panel active" id="panel-visual">
         <div class="sub-card">
           <div class="section-head">
-            <span class="group-label">Crop &amp; Posisi</span>
+            <span class="group-label">Crop &amp; Posisi 1:1</span>
             <button type="button" class="reset-btn" id="btn-reset-crop">Reset</button>
           </div>
           <div class="control-grid-2">
@@ -903,33 +983,20 @@
                 <span>Zoom</span>
                 <span class="mono val" id="val-zoom">100%</span>
               </div>
-              <input type="range" id="zoom" min="50" max="250" step="5" value="100" />
+              <input type="range" id="zoom" min="40" max="300" step="5" value="100" />
             </label>
             <label class="slider-field">
               <div class="field-head">
-                <span>Mode</span>
+                <span>Putar</span>
+                <span class="mono val" id="val-rotate">0°</span>
               </div>
-              <select id="fitMode" class="mini-select">
-                <option value="cover" selected>Isi Penuh</option>
-                <option value="contain">Muat Semua</option>
-              </select>
+              <input type="range" id="rotate" min="-180" max="180" step="5" value="0" />
             </label>
           </div>
-          <div class="control-grid-2">
-            <label class="slider-field">
-              <div class="field-head">
-                <span>Geser X</span>
-                <span class="mono val" id="val-posX">0%</span>
-              </div>
-              <input type="range" id="posX" min="-50" max="50" step="1" value="0" />
-            </label>
-            <label class="slider-field">
-              <div class="field-head">
-                <span>Geser Y</span>
-                <span class="mono val" id="val-posY">0%</span>
-              </div>
-              <input type="range" id="posY" min="-50" max="50" step="1" value="0" />
-            </label>
+          <div class="control-grid-3">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-mode-fit">Penuh / Muat</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-rotate-90">Putar 90°</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-flip-h">Balik ↔</button>
           </div>
         </div>
 
@@ -940,11 +1007,11 @@
             <span class="acc-chevron">▾</span>
           </summary>
           <div class="accordion-body">
-            <input type="text" id="overlayText" placeholder="Ketik teks meme..." maxlength="60" class="text-input" />
+            <input type="text" id="overlayText" placeholder="Ketik teks meme lucu..." maxlength="60" class="text-input" />
             <div class="control-grid-2">
               <label class="slider-field">
                 <div class="field-head">
-                  <span>Ukuran</span>
+                  <span>Ukuran Teks</span>
                   <span class="mono val" id="val-textSize">48px</span>
                 </div>
                 <input type="range" id="textSize" min="20" max="80" step="2" value="48" />
@@ -952,44 +1019,72 @@
               <label class="slider-field">
                 <div class="field-head"><span>Posisi Teks</span></div>
                 <select id="textPos" class="mini-select">
+                  <option value="bottom" selected>Bawah</option>
                   <option value="top">Atas</option>
                   <option value="center">Tengah</option>
-                  <option value="bottom" selected>Bawah</option>
                 </select>
               </label>
             </div>
-            <div class="swatch-row">
-              <span class="group-label">Warna:</span>
-              <button type="button" class="swatch active" data-color="#FFFFFF" style="background:#FFF"></button>
-              <button type="button" class="swatch" data-color="#FACC15" style="background:#FACC15"></button>
-              <button type="button" class="swatch" data-color="#18181B" style="background:#18181B"></button>
-              <button type="button" class="swatch" data-color="#22C55E" style="background:#22C55E"></button>
-              <input type="color" id="textColor" value="#ffffff" class="color-picker-mini" />
+            <div class="control-grid-2">
+              <label class="slider-field">
+                <div class="field-head"><span>Gaya Teks</span></div>
+                <select id="textStyle" class="mini-select">
+                  <option value="meme" selected>Outline Hitam (Meme)</option>
+                  <option value="pill">Label Box</option>
+                  <option value="shadow">Tebal Bayangan</option>
+                </select>
+              </label>
+              <div class="slider-field">
+                <div class="field-head"><span>Warna Teks</span></div>
+                <div class="swatch-row" style="margin-top:5px">
+                  <button type="button" class="swatch active" data-color="#FFFFFF" style="background:#FFF"></button>
+                  <button type="button" class="swatch" data-color="#FACC15" style="background:#FACC15"></button>
+                  <button type="button" class="swatch" data-color="#18181B" style="background:#18181B"></button>
+                  <button type="button" class="swatch" data-color="#22C55E" style="background:#22C55E"></button>
+                  <input type="color" id="textColor" value="#ffffff" class="color-picker-mini" title="Warna Kustom" />
+                </div>
+              </div>
             </div>
           </div>
         </details>
 
-        <!-- Accordion: Bentuk & Garis Tepi -->
+        <!-- Accordion: Bentuk & Garis Tepi (Sticker Die-Cut) -->
         <details class="accordion-card">
           <summary class="accordion-summary">
-            <span>Bentuk &amp; Efek Blur</span>
+            <span>Bentuk &amp; Tepian Garis Stiker</span>
             <span class="acc-chevron">▾</span>
           </summary>
           <div class="accordion-body">
             <div class="group-label">Bentuk Potongan</div>
             <div class="segmented-row" id="shape-group">
               <button type="button" class="seg-btn active" data-shape="square">Kotak</button>
+              <button type="button" class="seg-btn" data-shape="squircle">Squircle</button>
               <button type="button" class="seg-btn" data-shape="rounded">Rounded</button>
               <button type="button" class="seg-btn" data-shape="circle">Bulat</button>
-              <button type="button" class="seg-btn" data-shape="squircle">Squircle</button>
             </div>
-            <label class="slider-field">
-              <div class="field-head">
-                <span>Blur Latar Belakang</span>
-                <span class="mono val" id="val-blur">0px</span>
-              </div>
-              <input type="range" id="blur" min="0" max="20" step="1" value="0" />
-            </label>
+            <div class="control-grid-2">
+              <label class="slider-field">
+                <div class="field-head">
+                  <span>Garis Tepi</span>
+                  <span class="mono val" id="val-border">0px</span>
+                </div>
+                <input type="range" id="borderWidth" min="0" max="24" step="2" value="0" />
+              </label>
+              <label class="slider-field">
+                <div class="field-head">
+                  <span>Blur Latar Belakang</span>
+                  <span class="mono val" id="val-blur">0px</span>
+                </div>
+                <input type="range" id="blur" min="0" max="20" step="1" value="0" />
+              </label>
+            </div>
+            <div class="swatch-row">
+              <span class="group-label">Warna Garis:</span>
+              <button type="button" class="swatch active" data-bcolor="#FFFFFF" style="background:#FFF"></button>
+              <button type="button" class="swatch" data-bcolor="#FACC15" style="background:#FACC15"></button>
+              <button type="button" class="swatch" data-bcolor="#18181B" style="background:#18181B"></button>
+              <input type="color" id="borderColor" value="#ffffff" class="color-picker-mini" title="Warna Garis Kustom" />
+            </div>
           </div>
         </details>
       </div>
@@ -1002,13 +1097,13 @@
           <button type="button" class="btn btn-ghost btn-sm" id="btn-record-mic">🎙️ Rekam Mic</button>
           <input type="file" id="audioInput" accept="audio/*,video/mp4,video/webm" hidden />
         </div>
-        <button type="button" class="btn btn-secondary btn-sm hidden" id="extractBtn">🎬 Ekstrak Suara dari Video</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="extractBtn">🎬 Ekstrak Suara Asli dari Video</button>
 
-        <!-- Waveform Trimmer -->
+        <!-- Waveform Trimmer Visualizer -->
         <div class="waveform-wrap">
           <div class="section-head" style="margin-bottom:6px">
             <span class="group-label" id="audio-title-label">Gelombang Suara</span>
-            <button type="button" class="reset-btn hidden" id="removeAudioBtn">Hapus</button>
+            <button type="button" class="reset-btn hidden" id="removeAudioBtn">Hapus Suara</button>
           </div>
           <canvas id="wave" width="500" height="60"></canvas>
           <div class="time-row mono" style="margin-top:4px">
@@ -1022,11 +1117,11 @@
         <div class="sub-card">
           <div class="control-grid-2">
             <label class="slider-field">
-              <div class="field-head"><span>Potong Awal</span></div>
+              <div class="field-head"><span>Mulai Klip</span></div>
               <input type="range" id="trimStart" min="0" max="5" step="0.1" value="0" />
             </label>
             <label class="slider-field">
-              <div class="field-head"><span>Potong Akhir</span></div>
+              <div class="field-head"><span>Akhir Klip</span></div>
               <input type="range" id="trimEnd" min="0" max="5" step="0.1" value="5" />
             </label>
           </div>
@@ -1102,7 +1197,7 @@
         <div class="wa-tip-banner">
           <strong>💡 Tips WhatsApp Stiker:</strong><br />
           • WhatsApp membatasi stiker bersuara maksimal <strong>5 detik</strong>.<br />
-          • Saat membuat di WA via <em>Stiker → Buat (+)</em>, ketuk ikon <strong>🔊 Audio</strong> di bagian atas lalu pilih <strong>Suara Asli Video</strong>.
+          • Saat memasukkan di WA via <em>Stiker → Buat (+)</em>, ketuk ikon <strong>🔊 Audio</strong> di bagian atas lalu pilih <strong>Suara Asli Video</strong>.
         </div>
 
         <!-- Export Action & Progress -->
@@ -1122,7 +1217,7 @@
     </section>
 
     <footer class="foot">
-      🔒 100% Lokal &amp; Aman · Dikembangkan dari <a href="https://github.com/MUHAMMADSAFIQ/ttStiker" target="_blank">ttStiker</a>
+      🔒 100% Lokal di Browser · Dikembangkan dari <a href="https://github.com/MUHAMMADSAFIQ/ttStiker" target="_blank">ttStiker</a>
     </footer>
 
   </main>
@@ -1135,10 +1230,10 @@
         <button type="button" class="icon-btn" id="btn-close-modal">✕</button>
       </div>
       <ol class="guide-list">
-        <li><strong>Durasi Maksimal 5 Detik:</strong> WhatsApp membatasi stiker bersuara maksimum 5 detik. File MP4 ini sudah disesuaikan persis 512×512 dengan audio AAC yang jernih.</li>
-        <li><strong>Cara Kirim di WhatsApp:</strong> Buka chat WA → pilih menu <strong>Stiker → Buat (+)</strong> → pilih video MP4 hasil unduhan dari web ini.</li>
+        <li><strong>Durasi Maksimal 5 Detik:</strong> WhatsApp membatasi stiker bersuara maksimum 5 detik. File MP4 ini sudah dioptimasi 512×512 dengan audio AAC 48kHz.</li>
+        <li><strong>Cara Kirim di WhatsApp:</strong> Buka chat WA → menu <strong>Stiker → Buat (+)</strong> → pilih video MP4 hasil unduhan ini dari Galeri.</li>
         <li><strong>Nyalakan Suara di Editor WA:</strong> Di layar editor stiker WA, perhatikan <strong>di bagian ATAS layar</strong>. Ketuk <strong>ikon Suara (🔊)</strong> lalu pilih <strong>"Suara asli video"</strong>.</li>
-        <li><strong>Catatan Fitur Beta:</strong> Jika ikon suara tidak muncul di WA kamu, akun WA kamu belum kebagian update beta dari Meta. Silakan update WhatsApp ke versi terbaru.</li>
+        <li><strong>Catatan Fitur Beta:</strong> Jika ikon suara tidak muncul di WA kamu, akun WA kamu belum kebagian giliran update server-side Meta. Silakan update WhatsApp ke versi terbaru.</li>
       </ol>
       <button type="button" class="btn btn-secondary btn-sm" id="btn-ok-guide" style="margin-top:6px">Mengerti</button>
     </div>
@@ -1146,8 +1241,7 @@
 
   <script type="module">
     /* =========================================================
-       StikerSuara LITE Studio
-       Terinspirasi dari UI stiksound.heyalk.com
+       StikerSuara LITE Ultra-Polished Studio
        ========================================================= */
 
     const $ = (id) => document.getElementById(id);
@@ -1155,6 +1249,15 @@
     const fmt1 = (n) => n.toFixed(1).replace('.', ',');
     const fmt2 = (n) => n.toFixed(2).replace('.', ',');
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    function showToast(msg) {
+      const container = $('toast-stack');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
 
     const MAX_MB = 25;
     const MAX_DUR = 5;
@@ -1178,9 +1281,14 @@
       textPos: 'bottom',
       textColor: '#ffffff',
       textSize: 48,
+      textStyle: 'meme',
       shape: 'square',
+      borderWidth: 0,
+      borderColor: '#ffffff',
       fit: 'cover',
       zoom: 1,
+      rotation: 0,
+      flipH: 1,
       posX: 0,
       posY: 0,
       blur: 0,
@@ -1229,6 +1337,50 @@
       });
     });
 
+    /* Interactive Canvas Dragging & Wheel Zoom */
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let origPosX = 0, origPosY = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!S.mediaEl) return;
+      isDragging = true;
+      stage.setPointerCapture(e.pointerId);
+      startX = e.clientX;
+      startY = e.clientY;
+      origPosX = S.posX;
+      origPosY = S.posY;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = ((e.clientX - startX) / stage.clientWidth) * 100;
+      const dy = ((e.clientY - startY) / stage.clientHeight) * 100;
+      S.posX = clamp(Math.round(origPosX + dx), -100, 100);
+      S.posY = clamp(Math.round(origPosY + dy), -100, 100);
+      drawFrame();
+    });
+
+    const endDrag = (e) => {
+      if (isDragging) {
+        isDragging = false;
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('wheel', (e) => {
+      if (!S.mediaEl) return;
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -5 : 5;
+      const newZoom = clamp(Math.round(S.zoom * 100 + delta), 40, 300);
+      S.zoom = newZoom / 100;
+      $('zoom').value = newZoom;
+      $('val-zoom').textContent = newZoom + '%';
+      drawFrame();
+    }, { passive: false });
+
     /* Audio Context */
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1246,24 +1398,22 @@
       return clamp(S.trimEnd - S.trimStart, 0.1, MAX_DUR);
     }
 
-    /* Canvas Drawing with Shapes */
+    /* Canvas Drawing with Shapes & Die-Cut Border */
     function drawFrame() {
       const W = 512, H = 512;
       const ctx = stageCtx;
       ctx.save();
       ctx.clearRect(0, 0, W, H);
 
-      // Clip Shape
+      // Clip Path Shape
       ctx.save();
       ctx.beginPath();
       if (S.shape === 'circle') {
         ctx.arc(W / 2, H / 2, W / 2, 0, Math.PI * 2);
       } else if (S.shape === 'rounded') {
-        const r = 64;
-        ctx.roundRect(0, 0, W, H, r);
+        ctx.roundRect(0, 0, W, H, 60);
       } else if (S.shape === 'squircle') {
-        const r = 128;
-        ctx.roundRect(0, 0, W, H, r);
+        ctx.roundRect(0, 0, W, H, 130);
       } else {
         ctx.rect(0, 0, W, H);
       }
@@ -1277,21 +1427,49 @@
         const iw = el.videoWidth || el.naturalWidth || 0;
         const ih = el.videoHeight || el.naturalHeight || 0;
         if (iw > 0 && ih > 0) {
+          // Blur background mode
           if (S.blur > 0) {
             try { ctx.filter = `blur(${S.blur}px)`; } catch (_) {}
             drawCover(ctx, el, iw, ih, W, H, 1.15);
             ctx.filter = 'none';
           }
+
+          ctx.save();
+          ctx.translate(W / 2 + (S.posX / 100) * W, H / 2 + (S.posY / 100) * H);
+          ctx.rotate((S.rotation * Math.PI) / 180);
+          ctx.scale(S.flipH, 1);
+
           const base = S.fit === 'cover' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
           const sc = base * S.zoom;
           const dw = iw * sc, dh = ih * sc;
-          const dx = (W - dw) / 2 + (S.posX / 100) * W;
-          const dy = (H - dh) / 2 + (S.posY / 100) * H;
-          try { ctx.drawImage(el, dx, dy, dw, dh); } catch (_) {}
+          try {
+            ctx.drawImage(el, -dw / 2, -dh / 2, dw, dh);
+          } catch (_) {}
+          ctx.restore();
         }
       }
 
       ctx.restore(); // end shape clip
+
+      // Die-Cut Border around Shape
+      if (S.borderWidth > 0) {
+        ctx.save();
+        ctx.lineWidth = S.borderWidth;
+        ctx.strokeStyle = S.borderColor;
+        ctx.beginPath();
+        const half = S.borderWidth / 2;
+        if (S.shape === 'circle') {
+          ctx.arc(W / 2, H / 2, W / 2 - half, 0, Math.PI * 2);
+        } else if (S.shape === 'rounded') {
+          ctx.roundRect(half, half, W - S.borderWidth, H - S.borderWidth, 60);
+        } else if (S.shape === 'squircle') {
+          ctx.roundRect(half, half, W - S.borderWidth, H - S.borderWidth, 130);
+        } else {
+          ctx.rect(half, half, W - S.borderWidth, H - S.borderWidth);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Text Overlay
       const txt = S.text.trim();
@@ -1302,11 +1480,29 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const x = W / 2;
-        const y = S.textPos === 'top' ? sz + 16 : S.textPos === 'center' ? H / 2 : H - sz - 16;
-        ctx.lineWidth = Math.max(4, Math.round(sz / 7));
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        ctx.lineJoin = 'round';
-        ctx.strokeText(txt, x, y);
+        const y = S.textPos === 'top' ? sz + 18 : S.textPos === 'center' ? H / 2 : H - sz - 18;
+
+        if (S.textStyle === 'pill') {
+          const metrics = ctx.measureText(txt);
+          const padX = 16, padY = 8;
+          const boxW = metrics.width + padX * 2;
+          const boxH = sz + padY * 2;
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 10);
+          ctx.fill();
+        } else if (S.textStyle === 'shadow') {
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 3;
+          ctx.shadowOffsetY = 3;
+        } else {
+          // Meme Style Outline
+          ctx.lineWidth = Math.max(5, Math.round(sz / 7));
+          ctx.strokeStyle = '#000000';
+          ctx.lineJoin = 'round';
+          ctx.strokeText(txt, x, y);
+        }
+
         ctx.fillStyle = S.textColor;
         ctx.fillText(txt, x, y);
         ctx.restore();
@@ -1329,17 +1525,18 @@
       $('btn-change-file').classList.remove('hidden');
       $('playBtn').disabled = false;
       $('exportBtn').disabled = false;
+      showToast('Media siap diedit! 🎉');
     }
 
     function handleMediaFile(file) {
       if (!file) return;
       if (file.size > MAX_MB * 1024 * 1024) {
-        alert(`File terlalu besar (maks. ${MAX_MB} MB).`);
+        showToast(`File terlalu besar (maks. ${MAX_MB} MB)`);
         return;
       }
       if (file.type.startsWith('image/')) loadImageFile(file);
       else if (file.type.startsWith('video/')) loadVideoFile(file);
-      else alert('Format file tidak didukung.');
+      else showToast('Format file tidak didukung');
     }
 
     function loadImageFile(file) {
@@ -1396,6 +1593,7 @@
       $('removeAudioBtn').classList.remove('hidden');
       $('btn-audio-mute-toggle').classList.remove('hidden');
       drawWave();
+      showToast('Suara berhasil dimuat! 🎵');
     }
 
     async function decodeAudio(ab) {
@@ -1411,7 +1609,7 @@
         const ab = await decodeAudio(await file.arrayBuffer());
         setAudio(ab, file.name, false);
       } catch (e) {
-        alert('Gagal memproses audio.');
+        showToast('Gagal memproses audio');
       }
     }
 
@@ -1421,7 +1619,7 @@
         const ab = await decodeAudio(await S.mediaFile.arrayBuffer());
         setAudio(ab, 'Suara dari Video', true);
       } catch {
-        alert('Tidak ada trek audio atau format video tidak didukung untuk diekstrak langsung.');
+        showToast('Video tidak memiliki trek audio');
       }
     }
 
@@ -1656,7 +1854,7 @@
           await ff.deleteFile('in.webm');
           await ff.deleteFile('out.mp4');
         } catch (e) {
-          console.warn('Konversi MP4 gagal, memakai WebM sebagai fallback:', e);
+          console.warn('Konversi MP4 fallback:', e);
         }
 
         const outBlob = mp4 || webm;
@@ -1667,11 +1865,12 @@
         resEl.innerHTML = `
           <strong>✅ Berhasil! File ${mp4 ? 'MP4' : 'WebM'} Siap:</strong><br />
           Ukuran: ${(outBlob.size / 1048576).toFixed(2)} MB · Durasi: ${fmt2(outputDuration())}s<br />
-          <a href="${url}" download="${outName}" style="display:inline-block;margin-top:6px">⬇ Klik di sini untuk Download ${outName}</a>
+          <a href="${url}" download="${outName}" style="display:inline-block;margin-top:6px">⬇ Unduh ${outName} Sekarang</a>
         `;
-        setProg(100, 'Selesai!');
+        setProg(100, 'Selesai! 🎉');
+        showToast('Ekspor stiker selesai!');
       } catch (e) {
-        alert('Terjadi kesalahan saat mengekspor: ' + e.message);
+        showToast('Gagal ekspor: ' + e.message);
         setProg(0, '');
       } finally {
         busy = false;
@@ -1703,6 +1902,7 @@
     $('btn-loop').addEventListener('click', () => {
       S.loop = !S.loop;
       $('btn-loop').classList.toggle('active', S.loop);
+      showToast(S.loop ? 'Auto-loop ON' : 'Auto-loop OFF');
     });
 
     $('btn-audio-mute-toggle').addEventListener('click', () => {
@@ -1724,6 +1924,25 @@
       $('removeAudioBtn').classList.add('hidden');
       $('btn-audio-mute-toggle').classList.add('hidden');
       drawWave();
+      showToast('Suara dihapus');
+    });
+
+    /* Quick Transforms */
+    $('btn-mode-fit').addEventListener('click', () => {
+      S.fit = S.fit === 'cover' ? 'contain' : 'cover';
+      showToast('Mode: ' + (S.fit === 'cover' ? 'Isi Penuh' : 'Muat Semua'));
+      drawFrame();
+    });
+    $('btn-rotate-90').addEventListener('click', () => {
+      S.rotation = (S.rotation + 90) % 360;
+      $('rotate').value = S.rotation;
+      $('val-rotate').textContent = S.rotation + '°';
+      drawFrame();
+    });
+    $('btn-flip-h').addEventListener('click', () => {
+      S.flipH = S.flipH * -1;
+      drawFrame();
+      showToast('Balik horizontal ↔');
     });
 
     $('trimStart').addEventListener('input', onTrimInput);
@@ -1735,15 +1954,18 @@
       $('val-zoom').textContent = e.target.value + '%';
       drawFrame();
     });
-    $('fitMode').addEventListener('change', (e) => { S.fit = e.target.value; drawFrame(); });
-    $('posX').addEventListener('input', (e) => {
-      S.posX = +e.target.value;
-      $('val-posX').textContent = e.target.value + '%';
+    $('rotate').addEventListener('input', (e) => {
+      S.rotation = +e.target.value;
+      $('val-rotate').textContent = e.target.value + '°';
       drawFrame();
     });
-    $('posY').addEventListener('input', (e) => {
-      S.posY = +e.target.value;
-      $('val-posY').textContent = e.target.value + '%';
+    $('borderWidth').addEventListener('input', (e) => {
+      S.borderWidth = +e.target.value;
+      $('val-border').textContent = e.target.value + 'px';
+      drawFrame();
+    });
+    $('borderColor').addEventListener('input', (e) => {
+      S.borderColor = e.target.value;
       drawFrame();
     });
     $('blur').addEventListener('input', (e) => {
@@ -1759,14 +1981,25 @@
       drawFrame();
     });
     $('textPos').addEventListener('change', (e) => { S.textPos = e.target.value; drawFrame(); });
+    $('textStyle').addEventListener('change', (e) => { S.textStyle = e.target.value; drawFrame(); });
     $('textColor').addEventListener('input', (e) => { S.textColor = e.target.value; drawFrame(); });
 
-    document.querySelectorAll('.swatch').forEach((sw) => {
+    document.querySelectorAll('.swatch[data-color]').forEach((sw) => {
       sw.addEventListener('click', () => {
-        document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        document.querySelectorAll('.swatch[data-color]').forEach((s) => s.classList.remove('active'));
         sw.classList.add('active');
         S.textColor = sw.getAttribute('data-color');
         $('textColor').value = S.textColor;
+        drawFrame();
+      });
+    });
+
+    document.querySelectorAll('.swatch[data-bcolor]').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch[data-bcolor]').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        S.borderColor = sw.getAttribute('data-bcolor');
+        $('borderColor').value = S.borderColor;
         drawFrame();
       });
     });
@@ -1781,11 +2014,11 @@
     });
 
     $('btn-reset-crop').addEventListener('click', () => {
-      S.zoom = 1; S.posX = 0; S.posY = 0;
+      S.zoom = 1; S.posX = 0; S.posY = 0; S.rotation = 0; S.flipH = 1; S.fit = 'cover';
       $('zoom').value = 100; $('val-zoom').textContent = '100%';
-      $('posX').value = 0; $('val-posX').textContent = '0%';
-      $('posY').value = 0; $('val-posY').textContent = '0%';
+      $('rotate').value = 0; $('val-rotate').textContent = '0°';
       drawFrame();
+      showToast('Posisi direset');
     });
 
     $('volume').addEventListener('input', (e) => {
