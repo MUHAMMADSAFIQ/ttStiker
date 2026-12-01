@@ -3632,6 +3632,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         $('extractBtn').classList.remove('hidden');
         setMediaReady('video', `Video (${fmt1(S.mediaDuration)}s)`);
         v.currentTime = 0;
+        // Otomatis ambil suara asli dari video supaya hasil export ada suaranya.
+        // Kalau video tidak punya trek audio, extractAudioFromVideo menampilkan toast dan tidak mengganggu.
+        extractAudioFromVideo();
       };
       v.onseeked = () => { if (!playing) drawFrame(); };
       v.src = url;
