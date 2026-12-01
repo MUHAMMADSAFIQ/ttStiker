@@ -3957,9 +3957,23 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       });
 
       let audioEncoder = null;
+      let audioCodecChecked = false;
       if (hasAudio) {
         audioEncoder = new AudioEncoder({
-          output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (e) { encErr = e; } },
+          output: (chunk, meta) => {
+            try {
+              // Verifikasi codec sebenarnya dari chunk pertama: kalau bukan AAC,
+              // gagalkan supaya fallback ke MediaRecorder (yang memaksa AAC eksplisit).
+              if (!audioCodecChecked) {
+                audioCodecChecked = true;
+                const actualCodec = (meta && meta.decoderConfig && meta.decoderConfig.codec) || '';
+                if (actualCodec && !/^mp4a/i.test(actualCodec)) {
+                  throw new Error('Encoder audio menghasilkan ' + actualCodec + ' bukan AAC.');
+                }
+              }
+              muxer.addAudioChunk(chunk, meta);
+            } catch (e) { encErr = e; }
+          },
           error: (e) => { encErr = e; }
         });
         audioEncoder.configure({
