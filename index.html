@@ -1380,7 +1380,7 @@
             <li>Di layar editor stiker WA, ketuk ikon <strong>Suara (🔊)</strong> di bagian atas, lalu pilih <strong>&ldquo;Suara asli video&rdquo;</strong>.</li>
             <li><strong>Kirim.</strong> Stiker bersuara kamu langsung tampil di chat.</li>
           </ol>
-          <p class="howto-note">💡 Biar export cepat, pakai mode <strong>Cepat Kilat</strong>. Kalau ikon suara tidak muncul di WA kamu, update WhatsApp ke versi terbaru — fiturnya masih digulirkan bertahap oleh Meta.</p>
+          <p class="howto-note">💡 Cara tercepat: setelah export, ketuk tombol <strong>📲 Bagikan ke WhatsApp</strong> — videonya langsung ke-attach, tinggal pilih chat. Biar export cepat, pakai mode <strong>Cepat Kilat</strong>. Kalau ikon suara tidak muncul di WA kamu, update WhatsApp ke versi terbaru — fiturnya masih digulirkan bertahap oleh Meta.</p>
         </div>
       </div>
 
@@ -4135,6 +4135,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
             <a href="${item.url}" download="${item.filename}" class="btn btn-primary btn-sm" title="Unduh">
               ⬇ Unduh
             </a>
+            ${shareSupported() ? `<button type="button" class="btn btn-secondary btn-sm btn-share-hist" data-id="${item.id}" title="Bagikan">
+              📲 Bagikan
+            </button>` : ''}
             <button type="button" class="icon-btn btn-del-hist" data-id="${item.id}" style="width:30px;height:30px;flex:none" title="Hapus">
               ✕
             </button>
@@ -4181,6 +4184,15 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           }
         });
       });
+
+      grid.querySelectorAll('.btn-share-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const found = stickerHistory.find((x) => x.id === id);
+          if (!found) return;
+          shareSticker(found.blob, found.filename);
+        });
+      });
     }
 
     $('btnClearHistory').addEventListener('click', () => {
@@ -4189,6 +4201,26 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       renderHistory();
       showToast('Semua riwayat dibersihkan');
     });
+
+    /* Bagikan ke WhatsApp (Web Share API) */
+    async function shareSticker(blob, filename) {
+      const file = new File([blob], filename, { type: blob.type || 'video/mp4' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Stiker Suara', text: 'Stiker suara dari StikerSuara' });
+        } catch (e) {
+          if (e && e.name !== 'AbortError') showToast('Gagal membagikan: ' + e.message);
+        }
+      } else {
+        showToast('Browser ini tidak mendukung berbagi file — unduh dulu lalu kirim manual dari galeri.');
+      }
+    }
+    function shareSupported() {
+      try {
+        const f = new File([new Blob(['x'])], 'tes.mp4', { type: 'video/mp4' });
+        return !!(navigator.canShare && navigator.canShare({ files: [f] }));
+      } catch (_) { return false; }
+    }
 
     async function doExport() {
       if (!S.mediaEl || busy) return;
@@ -4230,13 +4262,19 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
         const resEl = $('result');
         resEl.style.display = 'block';
+        const canShareNow = shareSupported();
         resEl.innerHTML = `
           <strong>✅ Stiker Berhasil Dibuat!</strong><br />
           Format: ${fmtLabel} · Ukuran: ${(finalBlob.size / 1048576).toFixed(2)} MB · Durasi: ${fmt2(outputDuration())}s<br />
           <a href="${url}" download="${outName}" class="btn btn-primary btn-sm" style="margin-top:8px;display:inline-flex">
             ⬇ Unduh ${outName}
           </a>
+          ${canShareNow ? `<button type="button" class="btn btn-primary btn-sm" id="btn-share-result" style="margin-top:8px;display:inline-flex;margin-left:6px">📲 Bagikan ke WhatsApp</button>` : ''}
         `;
+        if (canShareNow) {
+          const shareBtn = $('btn-share-result');
+          if (shareBtn) shareBtn.addEventListener('click', () => shareSticker(finalBlob, outName));
+        }
 
         // Pemicu unduhan otomatis
         const a = document.createElement('a');
