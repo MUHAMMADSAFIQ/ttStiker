@@ -4135,9 +4135,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
             <a href="${item.url}" download="${item.filename}" class="btn btn-primary btn-sm" title="Unduh">
               ⬇ Unduh
             </a>
-            ${shareSupported() ? `<button type="button" class="btn btn-secondary btn-sm btn-share-hist" data-id="${item.id}" title="Bagikan">
+            <button type="button" class="btn btn-secondary btn-sm btn-share-hist" data-id="${item.id}" title="Bagikan">
               📲 Bagikan
-            </button>` : ''}
+            </button>
             <button type="button" class="icon-btn btn-del-hist" data-id="${item.id}" style="width:30px;height:30px;flex:none" title="Hapus">
               ✕
             </button>
@@ -4262,19 +4262,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
         const resEl = $('result');
         resEl.style.display = 'block';
-        const canShareNow = shareSupported();
         resEl.innerHTML = `
           <strong>✅ Stiker Berhasil Dibuat!</strong><br />
           Format: ${fmtLabel} · Ukuran: ${(finalBlob.size / 1048576).toFixed(2)} MB · Durasi: ${fmt2(outputDuration())}s<br />
           <a href="${url}" download="${outName}" class="btn btn-primary btn-sm" style="margin-top:8px;display:inline-flex">
             ⬇ Unduh ${outName}
           </a>
-          ${canShareNow ? `<button type="button" class="btn btn-primary btn-sm" id="btn-share-result" style="margin-top:8px;display:inline-flex;margin-left:6px">📲 Bagikan ke WhatsApp</button>` : ''}
+          <button type="button" class="btn btn-primary btn-sm" id="btn-share-result" style="margin-top:8px;display:inline-flex;margin-left:6px">📲 Bagikan ke WhatsApp</button>
         `;
-        if (canShareNow) {
-          const shareBtn = $('btn-share-result');
-          if (shareBtn) shareBtn.addEventListener('click', () => shareSticker(finalBlob, outName));
-        }
+        const shareBtn = $('btn-share-result');
+        if (shareBtn) shareBtn.addEventListener('click', () => shareSticker(finalBlob, outName));
 
         // Pemicu unduhan otomatis
         const a = document.createElement('a');
