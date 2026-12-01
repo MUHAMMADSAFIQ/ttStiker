@@ -3846,10 +3846,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
 
     function getBestRecordMime() {
+      // Hanya MP4 yang eksplisit AAC — mimeType MP4 tanpa codec audio (mis. 'video/mp4;codecs=avc1')
+      // membuat Chrome memilih Opus, dan WA tidak memutar suara Opus di MP4.
       const candidates = [
         'video/mp4;codecs=avc1,mp4a.40.2',
-        'video/mp4;codecs=avc1',
-        'video/mp4',
         'video/webm;codecs=vp9,opus',
         'video/webm;codecs=vp8,opus',
         'video/webm'
