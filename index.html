@@ -777,6 +777,28 @@
       line-height: 1.45;
     }
 
+    /* How-to Card: panduan cara pakai di WhatsApp (selalu terlihat) */
+    .howto-card {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      padding: 12px 14px;
+    }
+    .howto-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+    .howto-card .guide-list { font-size: 0.82rem; }
+    .howto-card .howto-note {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
     /* Result Box */
     .result-box {
       margin-top: 10px;
@@ -1326,6 +1348,18 @@
 
         <!-- Result Box -->
         <div id="result" class="result-box"></div>
+
+        <!-- Cara Pakai di WhatsApp (selalu terlihat) -->
+        <div class="howto-card" id="howto-wa">
+          <h3>📲 Cara Pakai di WhatsApp</h3>
+          <ol class="guide-list">
+            <li><strong>Unduh dulu file MP4-nya</strong> lewat tombol di atas. Website tidak bisa langsung memasang stiker ke WhatsApp — filenya harus diunduh dulu.</li>
+            <li>Buka chat WhatsApp → menu <strong>Stiker → Buat (+)</strong> → pilih video MP4 hasil unduhan dari Galeri.</li>
+            <li>Di layar editor stiker WA, ketuk ikon <strong>Suara (🔊)</strong> di bagian atas, lalu pilih <strong>&ldquo;Suara asli video&rdquo;</strong>.</li>
+            <li><strong>Kirim.</strong> Stiker bersuara kamu langsung tampil di chat.</li>
+          </ol>
+          <p class="howto-note">💡 Biar export cepat, pakai mode <strong>Cepat Kilat</strong>. Kalau ikon suara tidak muncul di WA kamu, update WhatsApp ke versi terbaru — fiturnya masih digulirkan bertahap oleh Meta.</p>
+        </div>
       </div>
 
     </section>
