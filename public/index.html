@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PPSE Survey — Kajian Sejahtera Wargane Purworejo 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-hover: #0f766e;
+      --primary-soft: #ccfbf1;
+      --primary-tint: rgba(13, 148, 136, 0.08);
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+    }
+
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.3;
+      font-size: 11.5px;
+      padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    .opt-pill,
+    .scale-btn {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Unified Sticky Top (Frosted Glass) */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
+      color: #fff;
+      padding: 7px 10px;
+      padding-top: calc(7px + env(safe-area-inset-top, 0px));
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand>div {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 15px;
+      height: 15px;
+      stroke: #fff;
+    }
+
+    .brand h1 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      font-size: 0.64rem;
+      opacity: 0.88;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    .top-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Progress & Horizontal Section Chips */
+    .prog-bar-wrap {
+      padding: 6px 0 7px;
+    }
+
+    .prog-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .step-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 0 10px 5px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .step-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .step-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .step-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .step-chip .chip-done {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .step-chip.active .chip-done {
+      background: #fff;
+    }
+
+    .prog-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--primary-dark);
+      background: var(--primary-tint);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .prog-track {
+      height: 4px;
+      background: var(--border);
+      margin: 0 14px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sec-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sec-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .rp-fmt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 4px;
+      padding-left: 2px;
+      min-height: 16px;
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 680px;
+      margin: 7px auto 0;
+      padding: 0 8px;
+    }
+
+    /* Section Header Card */
+    .sec-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sec-banner::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--primary), #14b8a6);
+    }
+
+    .sec-banner h2 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .sec-banner p {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.7rem;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .note-box svg {
+      margin-top: 1px;
+      color: #d97706;
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .q-card:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-tint);
+    }
+
+    .q-card.highlight-auto {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .q-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .q-code {
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .q-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .q-hint {
+      font-size: 0.68rem;
+      color: var(--ink-soft);
+      margin: 2px 0 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      line-height: 1.3;
+    }
+
+    .q-hint svg {
+      width: 11px;
+      height: 11px;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface-alt);
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    /* Dual Period Grid (Sebelum vs Saat Survei) */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .dual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .period-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .period-label {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .period-label.now {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    /* Quick Pill Options */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .opt-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 6px;
+      min-height: 26px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .opt-pill:active {
+      transform: scale(0.97);
+    }
+
+    .opt-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .opt-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    .opt-pill.special {
+      font-size: 0.74rem;
+      min-height: 34px;
+      padding: 5px 10px;
+      color: var(--ink-soft);
+      background: transparent;
+    }
+
+    .opt-pill.special.active {
+      background: #475569;
+      border-color: #475569;
+      color: #fff;
+      box-shadow: none;
+    }
+
+    /* Scale 1-5 / 0-5 */
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .scale-row.six {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .scale-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 7px;
+      padding: 5px 2px;
+      text-align: center;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: all 0.12s ease;
+    }
+
+    .scale-btn:active {
+      transform: scale(0.96);
+    }
+
+    .scale-btn small {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-top: 1px;
+      line-height: 1.1;
+    }
+
+    .scale-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    .scale-btn.active small {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Currency Prefix */
+    .rp-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .rp-prefix {
+      position: absolute;
+      left: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      pointer-events: none;
+    }
+
+    .rp-wrap input {
+      padding-left: 38px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      flex: 1;
+      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 560px) {
+      .modal-bg {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 560px) {
+      .modal-box {
+        border-radius: 20px;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .modal-body {
+      padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Saved List Card */
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .saved-info strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: block;
+      color: var(--ink);
+    }
+
+    .saved-info span {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .saved-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+      animation: slideUp 0.18s ease;
+    }
+
+    /* Professional Animated Splash Screen */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .splash-scrim {
+      display: none;
+    }
+    .splash-title, .splash-sub {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .splash > *:not(.splash-video):not(.splash-scrim) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .splash-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+      filter: blur(20px);
+      animation: pulseGlow 2.4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      from {
+        transform: scale(0.9);
+        opacity: 0.5;
+      }
+
+      to {
+        transform: scale(1.15);
+        opacity: 0.9;
+      }
+    }
+
+    .splash-logos {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      position: relative;
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes splashPop {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .splash-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .splash-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .splash-x {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      opacity: 0.75;
+    }
+
+    .splash-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-bottom: 10px;
+      animation: splashPop 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      animation: splashPop 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-sub {
+      font-size: 0.8rem;
+      opacity: 0.88;
+      max-width: 30ch;
+      line-height: 1.4;
+      margin-bottom: 24px;
+      animation: splashPop 0.7s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-loader {
+      width: 160px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      margin-bottom: 18px;
+      animation: splashPop 0.7s 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-loader-bar {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    @keyframes splashLoad {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    .splash-skip {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      animation: splashPop 0.7s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-overlay.show {
+      display: flex;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .login-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .login-card p {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .login-err {
+      color: var(--danger);
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    /* Dashboard Stats & Recap */
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .stat-box span {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .recap-bar {
+      background: var(--primary-tint);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-tab {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    .badge-tab.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-tab.wait {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+    /* Ultra-Compact Mobile Override */
+    .topbar { padding: 5px 8px; padding-top: calc(5px + env(safe-area-inset-top, 0px)); }
+    .brand-mark { width: 24px; height: 24px; border-radius: 7px; }
+    .brand-mark svg { width: 13px; height: 13px; }
+    .brand h1 { font-size: 0.78rem; }
+    .brand p { font-size: 0.58rem; }
+    .top-btn { padding: 3px 7px; font-size: 0.64rem; border-radius: 7px; }
+    .prog-bar-wrap { padding: 4px 0 5px; }
+    .prog-meta { padding: 0 8px; margin-bottom: 4px; }
+    .step-chips { padding: 0 8px 4px; gap: 4px; }
+    .step-chip { padding: 2px 8px; font-size: 0.64rem; }
+    .wrap { margin: 5px auto 0; padding: 0 6px; }
+    .sec-banner { padding: 6px 8px; margin-bottom: 5px; border-radius: 9px; }
+    .sec-banner h2 { font-size: 0.78rem; }
+    .sec-banner p { font-size: 0.64rem; }
+    .q-card { padding: 7px 8px; margin-bottom: 5px; border-radius: 9px; }
+    .q-code { font-size: 0.6rem; padding: 1px 4px; }
+    .q-title { font-size: 0.75rem; line-height: 1.25; }
+    .q-hint { font-size: 0.63rem; margin: 1px 0 4px; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      padding: 5px 8px; font-size: 13px; border-radius: 7px;
+    }
+    .rp-wrap input { padding-left: 34px; }
+    textarea { min-height: 44px; }
+    .scale-btn { padding: 4px 2px; font-size: 0.74rem; border-radius: 6px; }
+    .scale-btn small { font-size: 0.52rem; }
+    .bottom-nav { padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); }
+    .btn { padding: 6px 10px; font-size: 0.74rem; border-radius: 8px; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Splash Screen Intro -->
+  <div id="splashScreen" class="splash" role="dialog" aria-label="Intro Aplikasi">
+    <video id="splashVideo" class="splash-video" autoplay muted playsinline src="./intro-bg.mp4"></video>
+    <div class="splash-logos">
+      <div class="splash-emblem">
+        <img src="./logo-purworejo.png" alt="Logo Kabupaten Purworejo" />
+      </div>
+      <span class="splash-x">×</span>
+      <div class="splash-emblem">
+        <img src="./logo-dinsos.jpg" alt="Logo Dinas Sosial" />
+      </div>
+    </div>
+    <div class="splash-badge">Tahun Anggaran 2026</div>
+    <h2 class="splash-title">Sejahtera Wargane</h2>
+    <p class="splash-sub">Kuesioner Survei 100 KPM PPSE<br>Kabupaten Purworejo</p>
+    <div class="splash-loader">
+      <div class="splash-loader-bar"></div>
+    </div>
+    <button type="button" class="splash-skip" id="btnSkipSplash">Masuk Aplikasi →</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <div class="brand-mark"
+        style="margin:0 auto 10px;background:var(--primary-tint);border-color:var(--primary-soft)">
+        <svg class="ico" style="stroke:var(--primary)" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </div>
+      <h2>Login Surveyor PPSE</h2>
+      <p>Masukkan kode akses Anda (<strong>SAFIQ</strong> atau <strong>FARIK</strong>) untuk masuk ke ruang kerja
+        masing-masing.</p>
+      <form id="loginForm">
+        <input type="text" id="loginCodeInput" placeholder="Ketik kode akses (SAFIQ / FARIK)" autocomplete="off"
+          style="text-align:center;text-transform:uppercase;font-weight:700;letter-spacing:0.06em" required />
+        <div id="loginErr" class="login-err"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Masuk ke Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sticky Top Bar + Progress -->
+  <div class="sticky-top">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="9" y="3" width="6" height="4" rx="1" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1>Survei 100 KPM PPSE</h1>
+            <p>Sejahtera Wargane · Purworejo 2026</p>
+          </div>
+        </div>
+        <div class="top-btns">
+          <button type="button" class="top-btn" id="btnUserBadge" title="Keluar / Ganti Akun">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span id="activeUserLabel">-</span>
+          </button>
+          <button type="button" class="top-btn" id="btnGuide">
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+          <button type="button" class="top-btn" id="btnSaved">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Dashboard (<span id="savedCount">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="prog-bar-wrap">
+      <div class="prog-inner">
+        <div class="prog-meta">
+          <span class="save-pill"><span class="save-dot"></span>Tersimpan otomatis</span>
+          <span id="progText" class="prog-count">1 / 16</span>
+        </div>
+        <div id="stepChips" class="step-chips" role="tablist" aria-label="Navigasi Bagian"></div>
+        <div class="prog-track">
+          <div id="progFill" class="prog-fill" style="width: 6%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Form Content -->
+  <main class="wrap" id="formContainer"></main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="btn" id="btnPrev">
+        <svg class="ico" viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        <span>Sebelumnya</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnNext">
+        <span>Lanjut</span>
+        <svg class="ico" viewBox="0 0 24 24">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Data Tersimpan & Export -->
+  <div class="modal-bg" id="modalSaved">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>
+          <svg class="ico" style="color:var(--primary)" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          Dashboard &amp; Tabulasi Inti (<span id="dashUserTitle">-</span>)
+        </h3>
+        <button type="button" class="btn btn-sm" id="btnCloseSaved">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="dash-stats">
+          <div class="stat-box"><strong id="statTotal">0</strong><span>Total Diinput</span></div>
+          <div class="stat-box"><strong id="statUntab">0</strong><span>Belum Ditabulasi</span></div>
+          <div class="stat-box"><strong id="statTab">0</strong><span>Sudah Ditabulasi</span></div>
+        </div>
+        <div class="recap-bar" id="recapBar">
+          <span><strong>Rekap Keseluruhan:</strong> SAFIQ <strong id="recapSafiq">0</strong> · FARIK <strong
+              id="recapFarik">0</strong></span>
+          <span>Total: <strong id="recapAll">0</strong> (Tabulasi: <strong id="recapAllTab">0</strong>)</span>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewKPM">
+            <svg class="ico" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Input Responden Baru
+          </button>
+          <button type="button" class="btn btn-sm" id="btnExportCSV">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+            </svg>
+            Unduh Excel Utama (.xlsx)
+          </button>
+        </div>
+        <input type="text" id="searchSaved" placeholder="Cari Kode KPM, Desa, atau Klaster..." />
+        <div id="savedList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Panduan Kode Umum -->
+  <div class="modal-bg" id="modalGuide">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>
+          <svg class="ico" style="color:var(--primary)" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          Panduan Pengisian Lapangan
+        </h3>
+        <button type="button" class="btn btn-sm" id="btnCloseGuide">Tutup</button>
+      </div>
+      <div class="modal-body" style="font-size:0.84rem;color:var(--ink-muted)">
+        <p><strong>Tujuan Survei:</strong> Menilai ketepatan sasaran, capaian, manfaat, kendala &amp; keterpaduan
+          Program Sejahtera Wargane (PPSE) Dinas Sosial Kab. Purworejo 2026.</p>
+        <div class="note-box" style="margin:0;flex-direction:column;gap:4px">
+          <strong>Kode Umum Standar:</strong>
+          <div>• <strong>1</strong> = Ya &nbsp;|&nbsp; <strong>0</strong> = Tidak &nbsp;|&nbsp; <strong>96</strong> =
+            Lainnya</div>
+          <div>• <strong>97</strong> = Tidak relevan &nbsp;|&nbsp; <strong>98</strong> = Tidak tahu &nbsp;|&nbsp;
+            <strong>99</strong> = Menolak
+          </div>
+        </div>
+        <p><strong>Skala 1–5:</strong> 1 = Sangat rendah/buruk, 2 = Rendah/buruk, 3 = Sedang/cukup, 4 = Tinggi/baik, 5 =
+          Sangat tinggi/baik.</p>
+        <p><strong>Aturan Khusus:</strong><br>
+          • <strong>Tabel 2 Periode:</strong> Bacakan pertanyaan yang sama untuk kondisi <em>Sebelum Bantuan</em> dan
+          <em>Saat Survei</em>.<br>
+          • <strong>Rupiah Tidak Diketahui:</strong> Biarkan kosong, beri catatan pada bagian Validasi.<br>
+          • <strong>C15–C17 &amp; D06:</strong> Diisi dari dokumen administratif.<br>
+          • <strong>Bagian O:</strong> Diisi berdasarkan observasi langsung surveyor.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'ppse_kuesioner_records_v1';
+      const DRAFT_KEY = 'ppse_kuesioner_draft_v1';
+
+      /* =========================================================
+         DEFINISI LENGKAP KUESIONER (IDENTITAS + A s.d. O + VALIDASI)
+         Setiap pertanyaan dilengkapi `hint` (penjelasan singkat lapangan)
+         ========================================================= */
+      const KLASTER_LIST = [
+        'Peternakan',
+        'Makanan dan minuman',
+        'Jasa dan perdagangan',
+        'Kerajinan dan menjahit',
+        'Pertanian dan perkebunan'
+      ];
+
+      const SCALE_1_5 = [
+        { v: '1', l: 'Sangat Buruk' },
+        { v: '2', l: 'Buruk' },
+        { v: '3', l: 'Sedang' },
+        { v: '4', l: 'Baik' },
+        { v: '5', l: 'Sangat Baik' }
+      ];
+
+      const SCALE_PUAS = [
+        { v: '1', l: 'Sangat Tdk Puas' },
+        { v: '2', l: 'Tdk Puas' },
+        { v: '3', l: 'Cukup' },
+        { v: '4', l: 'Puas' },
+        { v: '5', l: 'Sangat Puas' }
+      ];
+
+      const SCALE_KENDALA = [
+        { v: '0', l: 'Tidak Ada' },
+        { v: '1', l: 'Sangat Ringan' },
+        { v: '2', l: 'Ringan' },
+        { v: '3', l: 'Sedang' },
+        { v: '4', l: 'Berat' },
+        { v: '5', l: 'Sangat Berat' }
+      ];
+
+      const SECTIONS = [
+        {
+          id: 'identitas',
+          title: 'Identitas & Persetujuan Responden',
+          desc: 'Isi data identitas KPM dari daftar sasaran, lalu bacakan naskah persetujuan kepada responden sebelum memulai.',
+          note: 'Target wawancara 35–45 menit. Jawaban dirahasiakan dan tidak menentukan kelanjutan bantuan.',
+          fields: [
+            { code: 'ID_KPM', type: 'text', label: 'Kode KPM / Nomor Database', hint: 'Salin sesuai nomor urut atau ID dari daftar 100 KPM Dinas Sosial.' },
+            { code: 'ID_WIL', type: 'text', label: 'Kecamatan / Desa / Dusun', hint: 'Contoh: Purworejo / Baledono / Krajan.' },
+            { code: 'ID_SURVEYOR', type: 'text', label: 'Nama Surveyor', hint: 'Nama lengkap petugas pewawancara.' },
+            { code: 'ID_TGL', type: 'date', label: 'Tanggal Wawancara', hint: 'Tanggal kunjungan lapangan dilakukan.' },
+            { code: 'ID_JAM_MULAI', type: 'time', label: 'Jam Mulai', hint: 'Catat jam mulai wawancara (otomatis terisi saat form baru).' },
+            { code: 'ID_KLASTER', type: 'select', label: 'Klaster / Produk Usaha Bantuan', options: KLASTER_LIST, hint: 'Pilih klaster utama agar Modul Klaster yang sesuai otomatis muncul nanti.' },
+            { code: 'ID_NILAI_ADM', type: 'rp', label: 'Nilai Bantuan Administratif (Rp)', hint: 'Nilai nominal bantuan sesuai dokumen daftar penerima dari Dinas Sosial.' },
+            { code: 'ID_STATUS', type: 'pills', label: 'Status Wawancara', options: ['Selesai', 'Berlangsung', 'Menolak', 'Tidak Ditemukan / Pindah'], hint: 'Pilih status pelaksanaan wawancara saat ini.' },
+            { code: 'PERSETUJUAN', type: 'pills', label: 'Persetujuan Responden: "Kami melakukan evaluasi PPSE untuk perbaikan program. Jawaban dirahasiakan & partisipasi sukarela. Apakah Bapak/Ibu bersedia?"', options: ['Ya, Bersedia', 'Tidak (Hentikan)'], hint: 'Jika responden memilih Tidak, hentikan wawancara dan simpan status Menolak.' }
+          ]
+        },
+        {
+          id: 'bagA',
+          title: 'A. Karakteristik Responden & Keluarga',
+          desc: 'Informasi demografi penerima bantuan PPSE dan komposisi anggota rumah tangga.',
+          fields: [
+            { code: 'A01', type: 'pills', label: 'Apa hubungan Bapak/Ibu dengan penerima bantuan PPSE?', options: ['Penerima langsung', 'Pasangan', 'Anggota dewasa'], hint: 'Utamakan wawancara langsung dengan penerima bantuan atau pasangan yang tahu kondisi usaha.' },
+            { code: 'A02', type: 'pills', label: 'Apa jenis kelamin penerima bantuan PPSE?', options: ['Laki-laki', 'Perempuan'], hint: 'Jenis kelamin penerima yang tercatat di SK/database.' },
+            { code: 'A03', type: 'number', label: 'Berapa usia penerima bantuan dalam tahun penuh?', hint: 'Isi angka tahun penuh (ulang tahun terakhir), misal: 42.' },
+            { code: 'A04', type: 'pills', label: 'Apa status perkawinan penerima bantuan saat ini?', options: ['Kawin', 'Cerai hidup', 'Cerai mati', 'Belum kawin'], hint: 'Pilih kondisi status pernikahan saat survei.' },
+            { code: 'A05', type: 'pills', label: 'Apa jenjang pendidikan terakhir yang diselesaikan penerima?', options: ['Tidak sekolah', 'SD/sederajat', 'SMP/sederajat', 'SMA/SMK', 'Perguruan Tinggi'], hint: 'Pendidikan formal tertinggi yang tamat/berijazah.' },
+            { code: 'A06', type: 'pills', label: 'Apa kedudukan penerima dalam keluarga?', options: ['Kepala keluarga', 'Istri/Pasangan', 'Anak', 'Lainnya'], hint: 'Kedudukan sesuai KK atau peran utama dalam rumah tangga.' },
+            { code: 'A07', type: 'number', label: 'Berapa orang yang tinggal dan makan bersama dalam rumah tangga ini?', hint: 'Total anggota rumah tangga (ART) yang tinggal & makan dari satu dapur.' },
+            { code: 'A08', type: 'number', label: 'Berapa anggota rumah tangga yang bekerja saat ini?', hint: 'Jumlah ART yang memiliki aktivitas menghasilkan pendapatan.' },
+            { code: 'A09', type: 'number', label: 'Berapa anggota rumah tangga yang berusia sekolah?', hint: 'Jumlah anak usia 7–18 tahun dalam rumah tangga.' },
+            { code: 'A10', type: 'number', label: 'Berapa anak berusia di bawah lima tahun (balita) dalam rumah tangga ini?', hint: 'Isi 0 jika tidak ada anak usia < 5 tahun.' },
+            { code: 'A11', type: 'number', label: 'Berapa anggota rumah tangga berusia 60 tahun atau lebih (lansia)?', hint: 'Isi 0 jika tidak ada lansia.' },
+            { code: 'A12', type: 'number', label: 'Berapa anggota rumah tangga penyandang disabilitas?', hint: 'Isi 0 jika tidak ada penyandang disabilitas.' },
+            { code: 'A13', type: 'number', label: 'Berapa anggota keluarga yang menjadi tanggungan ekonomi?', hint: 'Anggota yang belum/tidak bekerja dan ditanggung biaya hidupnya.' },
+            { code: 'A14', type: 'pills', label: 'Apa jenis kelamin kepala keluarga?', options: ['Laki-laki', 'Perempuan'], hint: 'Pilih Perempuan jika kepala keluarga adalah perempuan (PEKKA/janda/pencari nafkah utama).' },
+            { code: 'A15', type: 'pills', label: 'Bagaimana status domisili penerima saat ini?', options: ['Menetap sesuai KTP', 'Kontrak/menumpang di desa sama', 'Pindah alamat', 'Lainnya'], hint: 'Kesesuaian tempat tinggal saat ini dengan alamat data sasaran.' }
+          ]
+        },
+        {
+          id: 'bagB1',
+          title: 'B. Kondisi Sosial Ekonomi: Pendapatan & Pengeluaran',
+          desc: 'Bandingkan kondisi Sebelum Bantuan dan Saat Survei dengan periode yang sebanding.',
+          note: 'Jangan menghitung biaya usaha sebagai konsumsi rumah tangga. Biarkan kosong jika nominal Rp tidak diketahui.',
+          fields: [
+            { code: 'B_PERIODE_SBL', type: 'text', label: 'Keterangan Periode Sebelum Bantuan', hint: 'Misal: "Rata-rata per bulan sebelum terima bantuan (2025)".' },
+            { code: 'B_PERIODE_SKG', type: 'text', label: 'Keterangan Periode Saat Survei', hint: 'Misal: "Rata-rata per bulan terakhir saat survei (2026)".' },
+            { code: 'B01', type: 'dual_text', label: 'Apa pekerjaan utama Bapak/Ibu?', hint: 'Pekerjaan dengan alokasi waktu atau penghasilan terbesar.' },
+            { code: 'B02', type: 'dual_text', label: 'Apa pekerjaan tambahan Bapak/Ibu, jika ada?', hint: 'Tulis "-" atau kosongkan jika tidak ada pekerjaan sampingan.' },
+            { code: 'B03', type: 'dual_num', label: 'Berapa anggota rumah tangga yang bekerja?', hint: 'Jumlah ART bekerja sebelum vs saat survei.' },
+            { code: 'B04', type: 'dual_rp', calcInc: true, label: 'Berapa rata-rata pendapatan upah Bapak/Ibu per bulan (Rp)?', hint: 'Gaji/upah sebagai buruh, karyawan, atau pekerja harian.' },
+            { code: 'B05', type: 'dual_rp', calcInc: true, label: 'Berapa rata-rata pendapatan bersih usaha Bapak/Ibu per bulan (Rp)?', hint: 'Omzet dikurangi biaya bahan baku & operasional usaha.' },
+            { code: 'B06', type: 'dual_rp', calcInc: true, label: 'Berapa pendapatan anggota keluarga lainnya per bulan (Rp)?', hint: 'Penghasilan pasangan, anak, atau ART lain yang ikut membiayai rumah tangga.' },
+            { code: 'B07', type: 'dual_rp', calcInc: true, label: 'Berapa pendapatan lain keluarga per bulan di luar bansos dan sumber di atas (Rp)?', hint: 'Misal: kiriman keluarga merantau, hasil sewa, dll.' },
+            { code: 'B08', type: 'dual_rp', calcInc: true, label: 'Berapa nilai bantuan sosial rutin yang diterima keluarga per bulan (Rp)?', hint: 'Total nilai PKH, BPNT/Sembako, BLT rata-rata per bulan.' },
+            { code: 'B09', type: 'dual_rp', readonly: true, label: 'Total pendapatan keluarga per bulan (Rp; dihitung otomatis B04–B08)', hint: 'Otomatis dijumlahkan sistem dari B04 + B05 + B06 + B07 + B08.' },
+            { code: 'B10', type: 'dual_scale', label: 'Seberapa stabil pendapatan keluarga dari bulan ke bulan (1–5)?', hint: '1 = Sangat tidak menentu/fluktuatif, 5 = Sangat stabil.' },
+            { code: 'B11', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran pangan keluarga per bulan (Rp)?', hint: 'Belanja beras, lauk, sayur, jajan (khusus konsumsi rumah tangga).' },
+            { code: 'B12', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran pendidikan keluarga per bulan (Rp)?', hint: 'SPP, buku, seragam, uang saku sekolah anak (rata-rata bulanan).' },
+            { code: 'B13', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran kesehatan keluarga per bulan (Rp)?', hint: 'Biaya berobat, obat-obatan, iuran kesehatan mandiri.' },
+            { code: 'B14', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran listrik, air dan bahan bakar per bulan (Rp)?', hint: 'Token/tagihan listrik, PDAM, gas elpiji 3kg, kayu bakar.' },
+            { code: 'B15', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran transportasi dan komunikasi per bulan (Rp)?', hint: 'Bensin motor, ongkos angkutan, pulsa & kuota internet.' },
+            { code: 'B16', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran perumahan atau sewa per bulan (Rp)?', hint: 'Sewa/kontrak rumah atau biaya perawatan rumah rata-rata per bulan.' },
+            { code: 'B17', type: 'dual_rp', calcExp: true, label: 'Berapa pengeluaran konsumsi lainnya per bulan (Rp)?', hint: 'Pakaian, kebutuhan sosial/kondangan, sabun, dll.' },
+            { code: 'B18', type: 'dual_rp', readonly: true, label: 'Total pengeluaran konsumsi keluarga per bulan (Rp; otomatis B11–B17)', hint: 'Otomatis dijumlahkan sistem dari B11 sampai B17.' },
+            { code: 'B19', type: 'dual_rp', label: 'Berapa pembayaran cicilan utang keluarga per bulan (Rp)?', hint: 'Angsuran bank, koperasi, pinjol, atau utang warung per bulan.' },
+            { code: 'B20', type: 'dual_rp', label: 'Berapa uang yang dapat ditabung keluarga per bulan (Rp)?', hint: 'Sisa uang yang disisihkan sebagai tabungan atau celengan.' }
+          ]
+        },
+        {
+          id: 'bagB2',
+          title: 'B. Kondisi Aset & Kebutuhan Dasar (B21–B30)',
+          desc: 'Kondisi rumah tinggal, sanitasi, aset, dan kemampuan pemenuhan kebutuhan pokok saat ini.',
+          fields: [
+            { code: 'B21', type: 'pills', label: 'Bagaimana status kepemilikan rumah yang ditempati keluarga?', options: ['Milik sendiri', 'Sewa / kontrak', 'Menumpang', 'Lainnya'], hint: 'Status hukum/penguasaan bangunan tempat tinggal saat ini.' },
+            { code: 'B22', type: 'pills', label: 'Bagaimana kondisi rumah yang ditempati keluarga saat ini?', options: ['Layak', 'Perlu perbaikan', 'Indikasi tidak layak'], hint: 'Amati kondisi atap, lantai, dinding, dan ventilasi.' },
+            { code: 'B23', type: 'pills', label: 'Apa sumber utama air minum keluarga?', options: ['PDAM / PAM', 'Sumur gali / bor', 'Air isi ulang / kemasan', 'Mata air / sungai', 'Lainnya'], hint: 'Sumber air yang paling sering dipakai untuk minum/memasak.' },
+            { code: 'B24', type: 'pills', label: 'Bagaimana akses keluarga terhadap jamban?', options: ['Sendiri', 'Bersama / komunal', 'Tidak ada'], hint: 'Fasilitas BAB yang digunakan sehari-hari.' },
+            { code: 'B25', type: 'pills', label: 'Apa sumber listrik yang digunakan keluarga?', options: ['PLN 450 VA', 'PLN 900 VA', 'PLN ≥ 1300 VA', 'Menyambung / tanpa meter', 'Tidak ada listrik'], hint: 'Daya listrik utama di rumah.' },
+            { code: 'B26', type: 'yesno', label: 'Apakah keluarga memiliki kendaraan bermotor?', hint: 'Sepeda motor atau mobil milik anggota rumah tangga.' },
+            { code: 'B27', type: 'yesno', label: 'Apakah keluarga memiliki aset yang digunakan untuk menghasilkan pendapatan?', hint: 'Misal: mesin jahit, gerobak, alat pertukangan, lahan, atau ternak.' },
+            { code: 'B28', type: 'yesno', label: 'Apakah keluarga memiliki tabungan saat ini?', hint: 'Tabungan di bank, koperasi, arisan, atau simpanan tunai di rumah.' },
+            { code: 'B29', type: 'yesno', label: 'Apakah keluarga memiliki utang yang belum lunas?', hint: 'Termasuk utang bank, koperasi, atau pinjaman ke tetangga/keluarga.' },
+            { code: 'B30', type: 'scale', label: 'Seberapa mampu keluarga memenuhi kebutuhan pokok sehari-hari (1–5)?', hint: '1 = Sangat tidak mampu/sering kurang, 5 = Sangat mampu.' }
+          ]
+        },
+        {
+          id: 'bagC',
+          title: 'C. Ketepatan Sasaran (C01–C17)',
+          desc: 'Menilai kesesuaian penerima dengan kriteria dan proses seleksi program PPSE.',
+          note: 'Pertanyaan C15–C17 diisi oleh surveyor berdasarkan data administratif / dokumen resmi.',
+          fields: [
+            { code: 'C01', type: 'yesno', label: 'Apakah Bapak/Ibu pernah menerima bantuan sosial sebelum menerima PPSE?', hint: 'Misal: PKH, BPNT, BLT, atau bansos lainnya sebelum dapat PPSE.' },
+            { code: 'C02', type: 'pills', label: 'Apakah Bapak/Ibu mengetahui persyaratan untuk menjadi penerima PPSE?', options: ['Ya', 'Sebagian', 'Tidak'], hint: 'Pemahaman responden tentang syarat pengajuan/penerimaan PPSE.' },
+            { code: 'C03', type: 'text', label: 'Dari siapa atau dari mana Bapak/Ibu memperoleh informasi tentang PPSE?', hint: 'Misal: Perangkat desa, pendamping PKH, RT/RW, tetangga, media sosial.' },
+            { code: 'C04', type: 'text', label: 'Bagaimana proses Bapak/Ibu diusulkan menjadi penerima PPSE?', hint: 'Misal: Musdes, diusulkan pendamping, daftar mandiri ke desa/Dinsos.' },
+            { code: 'C05', type: 'yesno', label: 'Apakah petugas melakukan verifikasi sebelum Bapak/Ibu menerima bantuan?', hint: 'Kunjungan rumah atau pengecekan berkas oleh petugas sebelum pencairan.' },
+            { code: 'C06', type: 'yesno', label: 'Apakah petugas menilai kondisi ekonomi keluarga sebelum penetapan?', hint: 'Petugas menanyakan/mengecek kondisi rumah, pekerjaan, atau tanggungan.' },
+            { code: 'C07', type: 'yesno', label: 'Apakah petugas menilai keterampilan atau kemampuan usaha Bapak/Ibu?', hint: 'Petugas mengecek pengalaman atau minat usaha calon penerima.' },
+            { code: 'C08', type: 'yesno', label: 'Apakah Bapak/Ibu sudah memiliki usaha sebelum menerima PPSE?', hint: 'Usaha yang sudah berjalan sebelum bantuan diterima.' },
+            { code: 'C09', type: 'scale', label: 'Seberapa sesuai bantuan PPSE dengan kebutuhan Bapak/Ibu (1–5)?', hint: '1 = Sangat tidak sesuai, 5 = Sangat sesuai.' },
+            { code: 'C10', type: 'scale', label: 'Seberapa sesuai bantuan PPSE dengan keterampilan Bapak/Ibu (1–5)?', hint: '1 = Sangat tidak sesuai keahlian, 5 = Sangat sesuai.' },
+            { code: 'C11', type: 'scale', label: 'Seberapa sesuai bantuan PPSE dengan potensi usaha di lingkungan sekitar (1–5)?', hint: 'Kesesuaian dengan pasar/bahan baku di desa setempat.' },
+            { code: 'C12', type: 'pills', label: 'Apakah Bapak/Ibu dilibatkan dalam pemilihan jenis bantuan?', options: ['Ya', 'Sebagian', 'Tidak'], hint: 'Apakah penerima diajak berdiskusi menentukan barang/klaster bantuannya.' },
+            { code: 'C13', type: 'scale', label: 'Seberapa besar kebutuhan Bapak/Ibu terhadap bantuan produktif saat ditetapkan sebagai penerima (1–5)?', hint: '1 = Tidak terlalu butuh, 5 = Sangat membutuhkan.' },
+            { code: 'C14', type: 'pills', label: 'Apakah Bapak/Ibu mengetahui keluarga lain yang membutuhkan bantuan serupa tetapi belum menerimanya?', options: ['Ya', 'Tidak', 'Tidak tahu'], hint: 'Indikasi awal adanya warga miskin produktif di sekitar yang belum tercover.' },
+            { code: 'C15', type: 'text', label: '[Dokumen] Berapa desil keluarga saat penetapan penerima?', hint: 'Diisi surveyor dari DTKS/DTSEN/dokumen penetapan (misal: Desil 1, Desil 2, atau tdk tercatat).' },
+            { code: 'C16', type: 'text', label: '[Dokumen] Berapa desil keluarga saat ini?', hint: 'Diisi surveyor berdasarkan data administratif terbaru.' },
+            { code: 'C17', type: 'pills', label: '[Dokumen] Berdasarkan dokumen & verifikasi, apakah penerima memenuhi kriteria resmi program?', options: ['Ya', 'Tidak', 'Belum terverifikasi'], hint: 'Penilaian surveyor berbasis dokumen & kondisi riil untuk menghitung Ketepatan Sasaran.' }
+          ]
+        },
+        {
+          id: 'bagD',
+          title: 'D. Pelaksanaan & Penyaluran (D01–D18)',
+          desc: 'Menilai ketepatan waktu, jumlah, kualitas barang, serta transparansi penyaluran bantuan.',
+          fields: [
+            { code: 'D01', type: 'number', label: 'Pada tahun berapa Bapak/Ibu menerima bantuan PPSE?', hint: 'Contoh: 2025 atau 2026.' },
+            { code: 'D02', type: 'text', label: 'Pada bulan apa bantuan PPSE diterima?', hint: 'Contoh: Maret / Agustus.' },
+            { code: 'D03', type: 'text', label: 'Termasuk klaster usaha apa bantuan yang Bapak/Ibu terima?', hint: 'Sesuai jenis bantuan yang diterima di lapangan.' },
+            { code: 'D04', type: 'text', label: 'Apa jenis barang atau modal yang Bapak/Ibu terima?', hint: 'Sebutkan rinci barang/alat/ternak/uang yang diterima.' },
+            { code: 'D05', type: 'text', label: 'Berapa jumlah atau volume bantuan yang diterima, beserta satuannya?', hint: 'Misal: 3 ekor kambing, 1 unit etalase + kompor, 2 mesin jahit.' },
+            { code: 'D06', type: 'rp', label: '[Dokumen] Berapa nilai bantuan menurut dokumen resmi (Rp)?', hint: 'Diisi surveyor dari dokumen/BAST resmi.' },
+            { code: 'D07', type: 'rp', label: 'Berapa nilai bantuan menurut pengetahuan Bapak/Ibu (Rp)?', hint: 'Perkiraan nilai bantuan yang diketahui penerima.' },
+            { code: 'D08', type: 'yesno', label: 'Apakah bantuan diterima lengkap sesuai yang dijanjikan?', hint: 'Sesuai jumlah dan spesifikasi awal.' },
+            { code: 'D09', type: 'yesno', label: 'Apakah bantuan diterima sesuai jadwal yang diinformasikan?', hint: 'Tidak mengalami penundaan lama dari jadwal yang dijanjikan.' },
+            { code: 'D10', type: 'scale', label: 'Bagaimana kualitas barang bantuan ketika diterima (1–5)?', hint: '1 = Sangat buruk/rusak, 5 = Sangat baik/baru.' },
+            { code: 'D11', type: 'yesno', label: 'Apakah bantuan dapat langsung digunakan untuk usaha?', hint: 'Langsung siap pakai tanpa harus membeli komponen tambahan yang mahal.' },
+            { code: 'D12', type: 'pills', label: 'Apakah Bapak/Ibu diminta membayar biaya atau pungutan terkait penerimaan bantuan?', options: ['Ya', 'Tidak', 'Menolak menjawab'], hint: 'Termasuk biaya administrasi tidak resmi, potong bantuan, atau ongkos kirim.' },
+            { code: 'D13', type: 'text', showIf: d => d.D12 === 'Ya', label: 'Jika ada (D12 = Ya), berapa biaya tersebut dan untuk keperluan apa?', hint: 'Sebutkan nominal dan keperluannya.' },
+            { code: 'D14', type: 'yesno', label: 'Apakah petugas menjelaskan cara menggunakan bantuan?', hint: 'Penjelasan fungsi, perawatan, atau aturan pemanfaatan bantuan.' },
+            { code: 'D15', type: 'scale', label: 'Seberapa mencukupi nilai bantuan untuk kebutuhan awal usaha (1–5)?', hint: '1 = Sangat kurang, 5 = Sangat mencukupi.' },
+            { code: 'D16', type: 'yesno', label: 'Apakah Bapak/Ibu menambah modal dari dana sendiri?', hint: 'Mengeluarkan uang pribadi untuk melengkapi modal awal usaha.' },
+            { code: 'D17', type: 'rp', showIf: d => d.D16 === '1', label: 'Jika ya (D16 = Ya), berapa nilai tambahan modal tersebut (Rp)?', hint: 'Nominal dana pribadi yang ditambahkan.' },
+            { code: 'D18', type: 'scale', label: 'Bagaimana penilaian Bapak/Ibu terhadap proses penyaluran bantuan (1–5)?', hint: '1 = Sangat buruk, 5 = Sangat baik & lancar.' }
+          ]
+        },
+        {
+          id: 'bagE',
+          title: 'E. Pemanfaatan & Perkembangan Usaha (E01–E16)',
+          desc: 'Kondisi pemanfaatan aset bantuan, status keberlangsungan usaha, dan pengelolaan usaha.',
+          fields: [
+            { code: 'E01', type: 'yesno', label: 'Apakah Bapak/Ibu telah menggunakan bantuan untuk usaha?', hint: 'Bantuan benar-benar dipakai untuk aktivitas produktif.' },
+            { code: 'E02', type: 'pills', label: 'Bagaimana status usaha Bapak/Ibu saat ini?', options: ['Aktif', 'Musiman', 'Berhenti sementara', 'Berhenti permanen', 'Belum mulai'], hint: 'Digunakan untuk menghitung indikator Usaha Aktif.' },
+            { code: 'E03', type: 'pills', label: 'Apakah aset bantuan masih berada dalam penguasaan Bapak/Ibu?', options: ['Seluruhnya', 'Sebagian', 'Tidak ada'], hint: 'Apakah barang/ternak bantuan masih dimiliki sendiri.' },
+            { code: 'E04', type: 'pills', label: 'Bagaimana kondisi aset bantuan saat ini?', options: ['Baik', 'Rusak', 'Terjual', 'Mati (ternak)', 'Hilang'], hint: 'Kondisi dominan aset bantuan saat kunjungan.' },
+            { code: 'E05', type: 'pills', label: 'Apakah bantuan digunakan sesuai tujuan awal pemberiannya?', options: ['Seluruhnya', 'Sebagian', 'Tidak sesuai'], hint: 'Digunakan untuk menghitung indikator Pemanfaatan.' },
+            { code: 'E06', type: 'yesno', label: 'Apakah usaha telah menghasilkan barang atau jasa?', hint: 'Sudah memproduksi atau melayani pelanggan.' },
+            { code: 'E07', type: 'pills', label: 'Bagaimana perubahan kapasitas produksi sejak menerima bantuan?', options: ['Naik', 'Tetap', 'Turun', 'Belum produksi'], hint: 'Perbandingan volume produksi sebelum vs sesudah bantuan.' },
+            { code: 'E08', type: 'pills', label: 'Bagaimana perubahan jumlah pelanggan sejak menerima bantuan?', options: ['Naik', 'Tetap', 'Turun', 'Belum ada'], hint: 'Perubahan jumlah pembeli/pengguna jasa.' },
+            { code: 'E09', type: 'pills', label: 'Apakah Bapak/Ibu mencatat transaksi keuangan usaha?', options: ['Rutin', 'Kadang-kadang', 'Tidak pernah'], hint: 'Pencatatan pemasukan dan pengeluaran usaha.' },
+            { code: 'E10', type: 'pills', label: 'Apakah Bapak/Ibu memisahkan keuangan usaha dari keuangan rumah tangga?', options: ['Ya', 'Sebagian', 'Tidak'], hint: 'Uang modal usaha tidak dicampur dengan uang belanja dapur.' },
+            { code: 'E11', type: 'scale', label: 'Seberapa memadai akses pemasaran produk atau jasa Bapak/Ibu (1–5)?', hint: '1 = Sangat sulit memasarkan, 5 = Sangat mudah/lancar.' },
+            { code: 'E12', type: 'pills', label: 'Apakah Bapak/Ibu memasarkan produk melalui media digital?', options: ['Ya (WA/FB/IG/Marketplace)', 'Tidak', 'Tidak relevan'], hint: 'Promosi atau jualan via WhatsApp status, Facebook, TikTok, dll.' },
+            { code: 'E13', type: 'yesno', label: 'Apakah usaha Bapak/Ibu mempekerjakan orang lain?', hint: 'Termasuk pekerja lepas atau tetap di luar penerima.' },
+            { code: 'E14', type: 'number', label: 'Berapa orang tenaga kerja yang terlibat dalam usaha saat ini?', hint: 'Total orang yang bekerja di usaha ini (termasuk keluarga/pemilik).' },
+            { code: 'E15', type: 'yesno', label: 'Apakah terdapat penambahan aset usaha sejak menerima bantuan?', hint: 'Membeli alat/stok/ternak tambahan dari hasil usaha atau modal baru.' },
+            { code: 'E16', type: 'text', showIf: d => d.E01 === '0' || ['Berhenti sementara', 'Berhenti permanen', 'Belum mulai'].includes(d.E02), label: 'Jika usaha tidak berjalan atau berhenti, apa penyebabnya?', hint: 'Jelaskan kendala utama yang membuat usaha berhenti/belum jalan.' }
+          ]
+        },
+        {
+          id: 'klaster',
+          title: 'Modul Klaster Usaha',
+          desc: 'Modul otomatis menyesuaikan klaster yang dipilih pada bagian Identitas. Gunakan periode yang sebanding.',
+          isCluster: true
+        },
+        {
+          id: 'bagF',
+          title: 'F. Manfaat & Kontribusi Ekonomi (F01–F18)',
+          desc: 'Perbandingan aset, omzet, tabungan, utang (F01–F10) serta persepsi kontribusi PPSE (F11–F18).',
+          note: 'F01–F10 boleh menyalin data dari bagian sebelumnya jika sudah tersedia. F11–F18 adalah persepsi responden.',
+          fields: [
+            { code: 'F01', type: 'dual_rp', label: 'Berapa nilai aset produktif yang dimiliki (Rp)?', hint: 'Perkiraan nilai alat usaha/ternak/mesin yang dimiliki.' },
+            { code: 'F02', type: 'dual_rp', label: 'Berapa modal kerja usaha yang tersedia (Rp)?', hint: 'Uang tunai atau stok bahan baku untuk memutar usaha.' },
+            { code: 'F03', type: 'dual_rp', label: 'Berapa omzet usaha dalam periode yang dibandingkan (Rp)?', hint: 'Total penjualan kotor per bulan (atau per musim).' },
+            { code: 'F04', type: 'dual_rp', label: 'Berapa total biaya usaha dalam periode tersebut (Rp)?', hint: 'Bahan baku + operasional + tenaga kerja.' },
+            { code: 'F05', type: 'dual_rp', label: 'Berapa keuntungan bersih usaha dalam periode tersebut (Rp)?', hint: 'Omzet dikurangi total biaya usaha.' },
+            { code: 'F06', type: 'dual_num', label: 'Berapa orang tenaga kerja yang terlibat dalam usaha?', hint: 'Jumlah orang bekerja sebelum vs saat survei.' },
+            { code: 'F07', type: 'dual_num', label: 'Berapa jumlah sumber pendapatan keluarga?', hint: 'Misal: 1 (hanya buruh), 2 (buruh + jualan kue).' },
+            { code: 'F08', type: 'dual_rp', label: 'Berapa jumlah tabungan keluarga (Rp)?', hint: 'Total simpanan yang dimiliki keluarga.' },
+            { code: 'F09', type: 'dual_rp', label: 'Berapa total sisa utang keluarga (Rp)?', hint: 'Total kewajiban utang yang masih harus dibayar.' },
+            { code: 'F10', type: 'dual_scale', label: 'Seberapa mampu keluarga membiayai kebutuhan sehari-hari (1–5)?', hint: '1 = Sangat tidak mampu, 5 = Sangat mampu.' },
+            { code: 'F11', type: 'scale', label: 'Seberapa besar bantuan PPSE membantu meningkatkan pendapatan keluarga (1–5)?', hint: 'Persepsi responden: 1 = Tidak membantu sama sekali, 5 = Sangat besar.' },
+            { code: 'F12', type: 'scale', label: 'Seberapa besar PPSE membantu menciptakan pekerjaan atau usaha baru (1–5)?', hint: '1 = Tidak membantu, 5 = Sangat membantu.' },
+            { code: 'F13', type: 'scale', label: 'Seberapa besar PPSE membantu mengurangi ketergantungan keluarga pada utang (1–5)?', hint: '1 = Tidak membantu, 5 = Sangat membantu.' },
+            { code: 'F14', type: 'scale', label: 'Seberapa besar PPSE membantu menambah aset produktif (1–5)?', hint: '1 = Tidak membantu, 5 = Sangat membantu.' },
+            { code: 'F15', type: 'scale', label: 'Seberapa besar PPSE membantu meningkatkan kemampuan menabung (1–5)?', hint: '1 = Tidak membantu, 5 = Sangat membantu.' },
+            { code: 'F16', type: 'text', label: 'Faktor lain apa, jika ada, yang memengaruhi perubahan pendapatan keluarga?', hint: 'Misal: anak mulai bekerja, anggota keluarga sakit, harga pasar naik/turun.' },
+            { code: 'F17', type: 'pills', label: 'Menurut Bapak/Ibu, bagaimana kondisi usaha saat ini jika tidak menerima PPSE?', options: ['Lebih buruk', 'Sama saja', 'Lebih baik', 'Tidak tahu'], hint: 'Pertanyaan kontrafaktual menurut persepsi penerima.' },
+            { code: 'F18', type: 'scale', label: 'Menurut Bapak/Ibu, seberapa besar kontribusi PPSE terhadap perubahan kondisi ekonomi keluarga (1–5)?', hint: '1 = Sangat kecil, 5 = Sangat besar.' }
+          ]
+        },
+        {
+          id: 'bagG',
+          title: 'G. Manfaat Sosial, Kesejahteraan & Kerentanan (G01–G18)',
+          desc: 'Kemampuan memenuhi kebutuhan sosial (G01–G12, skala 1–5) dan kerentanan 30 hari terakhir (G13–G18).',
+          fields: [
+            { code: 'G01', type: 'dual_scale', label: 'Seberapa mampu keluarga memenuhi kebutuhan pangan (1–5)?', hint: '1 = Sangat tidak mampu, 5 = Sangat mampu.' },
+            { code: 'G02', type: 'dual_scale', label: 'Seberapa mampu keluarga memenuhi kebutuhan pendidikan (1–5)?', hint: 'Pilih 97 (Tidak relevan) jika tidak ada anggota sekolah.' },
+            { code: 'G03', type: 'dual_scale', label: 'Seberapa mampu keluarga membiayai kebutuhan kesehatan (1–5)?', hint: 'Biaya obat, periksa, atau transportasi berobat.' },
+            { code: 'G04', type: 'dual_scale', label: 'Seberapa mampu keluarga memenuhi kebutuhan pakaian (1–5)?', hint: 'Kemampuan membeli pakaian layak.' },
+            { code: 'G05', type: 'dual_scale', label: 'Seberapa mampu keluarga membayar listrik dan air (1–5)?', hint: 'Tidak menunggak listrik/air.' },
+            { code: 'G06', type: 'dual_scale', label: 'Seberapa mampu keluarga membiayai perbaikan rumah (1–5)?', hint: 'Perbaikan atap bocor, dinding, atau sanitasi.' },
+            { code: 'G07', type: 'dual_scale', label: 'Seberapa mampu keluarga memenuhi kebutuhan anak (1–5)?', hint: 'Pilih 97 jika tidak memiliki tanggungan anak.' },
+            { code: 'G08', type: 'dual_scale', label: 'Seberapa mampu keluarga menghadapi pengeluaran mendadak (1–5)?', hint: 'Misal: sakit mendadak atau acara keluarga.' },
+            { code: 'G09', type: 'dual_scale', label: 'Seberapa percaya diri Bapak/Ibu dalam menjalankan usaha (1–5)?', hint: 'Rasa percaya diri dan optimisme berusaha.' },
+            { code: 'G10', type: 'dual_scale', label: 'Seberapa aktif Bapak/Ibu terlibat dalam kegiatan ekonomi masyarakat (1–5)?', hint: 'Misal: kelompok usaha, paguyuban, arisan, pasar.' },
+            { code: 'G11', type: 'dual_scale', label: 'Seberapa mandiri keluarga dalam memenuhi kebutuhan ekonominya (1–5)?', hint: 'Tidak bergantung pada pinjaman atau belas kasihan orang lain.' },
+            { code: 'G12', type: 'dual_scale', label: 'Bagaimana Bapak/Ibu menilai kesejahteraan keluarga secara keseluruhan (1–5)?', hint: '1 = Sangat buruk, 5 = Sangat sejahtera.' },
+            { code: 'G13', type: 'yesno', label: '[30 Hari Terakhir] Apakah keluarga pernah mengurangi porsi makan karena keterbatasan uang?', hint: 'Indikator kerentanan pangan dalam 1 bulan terakhir.' },
+            { code: 'G14', type: 'yesno', label: '[30 Hari Terakhir] Apakah keluarga pernah melewatkan waktu makan karena keterbatasan uang?', hint: 'Misal: tidak makan siang atau malam karena tidak ada uang.' },
+            { code: 'G15', type: 'yesno', label: '[30 Hari Terakhir] Apakah keluarga pernah berutang untuk membeli makanan?', hint: 'Ngutang di warung atau pinjam uang khusus untuk makan.' },
+            { code: 'G16', type: 'yesno', label: '[30 Hari Terakhir] Apakah keluarga pernah menunda pengobatan karena keterbatasan biaya?', hint: 'Sakit tapi tidak berobat karena alasan biaya.' },
+            { code: 'G17', type: 'pills', label: '[30 Hari Terakhir] Apakah keluarga mengalami kesulitan membiayai kebutuhan sekolah anak?', options: ['Ya', 'Tidak', 'Tidak relevan'], hint: 'Pilih Tidak relevan jika tidak ada anak sekolah.' },
+            { code: 'G18', type: 'yesno', label: '[30 Hari Terakhir] Apakah keluarga pernah menjual aset produktif untuk memenuhi kebutuhan sehari-hari?', hint: 'Menjual alat kerja/ternak demi menutup kebutuhan mendesak.' }
+          ]
+        },
+        {
+          id: 'bagH',
+          title: 'H. Pelatihan & Pendampingan (H01–H13)',
+          desc: 'Riwayat pelatihan teknis/manajemen dan intensitas pendampingan pasca-penyaluran.',
+          fields: [
+            { code: 'H01', type: 'yesno', label: 'Apakah Bapak/Ibu mengikuti pelatihan sebelum menerima bantuan PPSE?', hint: 'Pembekalan awal sebelum barang/modal diserahkan.' },
+            { code: 'H02', type: 'yesno', label: 'Apakah Bapak/Ibu mengikuti pelatihan setelah menerima bantuan PPSE?', hint: 'Pelatihan lanjutan setelah usaha berjalan.' },
+            { code: 'H03', type: 'text', showIf: d => d.H01 === '1' || d.H02 === '1', label: 'Apa jenis pelatihan yang pernah Bapak/Ibu ikuti terkait PPSE?', hint: 'Misal: olahan pangan, manajemen keuangan, beternak, pemasaran online.' },
+            { code: 'H04', type: 'number', showIf: d => d.H01 === '1' || d.H02 === '1', label: 'Berapa kali Bapak/Ibu mengikuti pelatihan terkait PPSE?', hint: 'Total frekuensi pelatihan yang diikuti.' },
+            { code: 'H05', type: 'yesno', label: 'Apakah Bapak/Ibu memperoleh pendampingan usaha setelah menerima bantuan?', hint: 'Kunjungan, arahan, atau konsultasi dari pendamping/petugas.' },
+            { code: 'H06', type: 'text', showIf: d => d.H05 === '1', label: 'Siapa atau instansi mana yang memberikan pendampingan?', hint: 'Misal: Pendamping PKH, TKSK, Dinas Sosial, Dinas Koperasi/Pertanian.' },
+            { code: 'H07', type: 'number', showIf: d => d.H05 === '1', label: 'Berapa kali pendamping melakukan kunjungan sejak bantuan diterima?', hint: 'Perkiraan total frekuensi kunjungan pendamping.' },
+            { code: 'H08', type: 'scale', showIf: d => d.H05 === '1', label: 'Seberapa besar pendamping membantu menyelesaikan masalah usaha (1–5)?', hint: '1 = Tidak membantu, 5 = Sangat membantu.' },
+            { code: 'H09', type: 'scale', showIf: d => d.H01 === '1' || d.H02 === '1', label: 'Seberapa sesuai materi pelatihan dengan kebutuhan usaha (1–5)?', hint: '1 = Tidak sesuai, 5 = Sangat sesuai.' },
+            { code: 'H10', type: 'yesno', label: 'Apakah Bapak/Ibu memperoleh fasilitasi pemasaran produk atau jasa?', hint: 'Misal: diikutkan pameran, bazar, atau dibantu promosi.' },
+            { code: 'H11', type: 'yesno', label: 'Apakah Bapak/Ibu memperoleh fasilitasi akses permodalan?', hint: 'Misal: dihubungkan ke KUR, koperasi, atau lembaga pembiayaan lain.' },
+            { code: 'H12', type: 'yesno', label: 'Apakah Bapak/Ibu masih membutuhkan pendampingan usaha?', hint: 'Kebutuhan pendampingan ke depan.' },
+            { code: 'H13', type: 'text', showIf: d => d.H12 === '1', label: 'Apa jenis pendampingan yang masih dibutuhkan?', hint: 'Misal: pemasaran digital, perizinan PIRT/NIB, pembukuan, teknis produksi.' }
+          ]
+        },
+        {
+          id: 'bagI',
+          title: 'I. Riwayat Intervensi Lintas OPD & Keterpaduan (I01–I20)',
+          desc: 'Program bantuan lain yang diterima sebelum & saat survei serta keterpaduan layanan antar-instansi.',
+          note: 'Untuk I01–I13 pilih: 1 = Menerima, 0 = Tidak, 98 = Tidak tahu.',
+          fields: [
+            { code: 'I01', type: 'dual_opd', label: 'Program Keluarga Harapan (PKH)', hint: 'Bantuan tunai bersyarat Kemensos.' },
+            { code: 'I02', type: 'dual_opd', label: 'Program Sembako / BPNT', hint: 'Bantuan pangan non-tunai.' },
+            { code: 'I03', type: 'dual_opd', label: 'PBI Jaminan Kesehatan Nasional (PBI JKN / KIS)', hint: 'BPJS Kesehatan gratis dibayar pemerintah.' },
+            { code: 'I04', type: 'dual_opd', label: 'BLT Dana Desa', hint: 'Bantuan langsung tunai dari desa.' },
+            { code: 'I05', type: 'dual_opd', label: 'Program Indonesia Pintar (PIP)', hint: 'Bantuan dana pendidikan anak sekolah.' },
+            { code: 'I06', type: 'dual_opd', label: 'Bantuan perbaikan Rumah Tidak Layak Huni (RTLH)', hint: 'Bedah rumah dari pusat/daerah/desa.' },
+            { code: 'I07', type: 'dual_opd', label: 'Bantuan UMKM', hint: 'Bantuan alat/modal dari Dinas Koperasi/UMKM.' },
+            { code: 'I08', type: 'dual_opd', label: 'Pelatihan kerja', hint: 'Misal: BLK, Dinas Tenaga Kerja, Prakerja.' },
+            { code: 'I09', type: 'dual_opd', label: 'Bantuan pertanian atau peternakan', hint: 'Pupuk subsidi, bibit, atau ternak dari Dinas Pertanian.' },
+            { code: 'I10', type: 'dual_opd', label: 'Bantuan Kelompok Usaha Bersama (KUB)', hint: 'Bantuan usaha berkelompok.' },
+            { code: 'I11', type: 'dual_opd', label: 'Bantuan BAZNAS', hint: 'Bantuan modal/konsumtif dari BAZNAS Purworejo.' },
+            { code: 'I12', type: 'dual_opd', label: 'Bantuan CSR dunia usaha', hint: 'Bantuan dari BUMN/BUMD/perusahaan swasta.' },
+            { code: 'I13', type: 'dual_text', label: 'Bantuan lain (sebutkan nama & statusnya)', hint: 'Catat instansi/sumber bantuan lain jika ada.' },
+            { code: 'I14', type: 'scale', label: 'Seberapa besar bantuan lain mendukung keberhasilan usaha PPSE (1–5)?', hint: 'Misal: bansos sembako membantu agar modal usaha tidak terpakai untuk makan.' },
+            { code: 'I15', type: 'yesno', label: 'Apakah Dinas Sosial pernah merujuk Bapak/Ibu kepada perangkat daerah teknis untuk memperoleh layanan?', hint: 'Misal: dirujuk ke Dinkop untuk NIB/PIRT atau ke Dinpertan.' },
+            { code: 'I16', type: 'pills', showIf: d => d.I15 === '1', label: 'Jika pernah dirujuk, apakah rujukan tersebut ditindaklanjuti?', options: ['Ya', 'Tidak'], hint: 'Apakah layanan rujukan benar-benar diterima.' },
+            { code: 'I17', type: 'yesno', label: 'Apakah Bapak/Ibu menerima bantuan sejenis dari instansi lain?', hint: 'Bantuan usaha produktif dari selain Dinas Sosial.' },
+            { code: 'I18', type: 'pills', showIf: d => d.I17 === '1', label: 'Jika menerima bantuan lain, apakah bantuan tersebut saling melengkapi kebutuhan usaha?', options: ['Ya', 'Tidak'], hint: 'Apakah tidak tumpang tindih dan justru memperkuat usaha.' },
+            { code: 'I19', type: 'yesno', label: 'Apakah masih ada kebutuhan keluarga yang belum ditangani pemerintah?', hint: 'Kebutuhan mendesak keluarga/usaha yang belum tersentuh program.' },
+            { code: 'I20', type: 'text', showIf: d => d.I19 === '1', label: 'Jika ada (I19 = Ya), apa kebutuhan keluarga yang belum ditangani?', hint: 'Sebutkan secara spesifik (misal: akses kesehatan, modal lanjutan, RTLH).' }
+          ]
+        },
+        {
+          id: 'bagJ',
+          title: 'J. Keberlanjutan & Potensi Graduasi (J01–J14)',
+          desc: 'Menilai prospek usaha jangka menengah dan kesiapan kemandirian keluarga.',
+          note: 'Potensi graduasi adalah bahan kajian evaluasi, bukan keputusan penghentian bantuan.',
+          fields: [
+            { code: 'J01', type: 'scale', label: 'Seberapa yakin Bapak/Ibu bahwa usaha dapat berjalan selama 12 bulan ke depan (1–5)?', hint: '1 = Sangat tidak yakin, 5 = Sangat yakin.' },
+            { code: 'J02', type: 'pills', label: 'Apakah Bapak/Ibu memiliki modal untuk melanjutkan usaha?', options: ['Ya', 'Sebagian', 'Tidak'], hint: 'Ketersediaan modal putar saat ini.' },
+            { code: 'J03', type: 'pills', label: 'Apakah usaha saat ini menghasilkan keuntungan?', options: ['Ya', 'Tidak', 'Belum tahu'], hint: 'Penerimaan sudah melebihi biaya operasional.' },
+            { code: 'J04', type: 'pills', label: 'Apakah sebagian keuntungan digunakan kembali untuk mengembangkan usaha?', options: ['Ya', 'Tidak', 'Belum untung'], hint: 'Reinvestasi laba ke stok, alat, atau ternak.' },
+            { code: 'J05', type: 'yesno', label: 'Apakah usaha memiliki pelanggan atau pasar yang relatif tetap?', hint: 'Ada pembeli rutin atau langganan tetap.' },
+            { code: 'J06', type: 'yesno', label: 'Apakah Bapak/Ibu memiliki tabungan untuk menghadapi risiko usaha?', hint: 'Dana cadangan jika terjadi kerugian/penurunan omzet.' },
+            { code: 'J07', type: 'scale', label: 'Seberapa mampu Bapak/Ibu melanjutkan usaha tanpa bantuan produktif tambahan (1–5)?', hint: '1 = Tidak mampu, 5 = Sangat mampu mandiri.' },
+            { code: 'J08', type: 'scale', label: 'Seberapa mampu pendapatan keluarga memenuhi kebutuhan pokok (1–5)?', hint: '1 = Sangat kurang, 5 = Sangat mampu.' },
+            { code: 'J09', type: 'scale', label: 'Seberapa stabil pendapatan keluarga saat ini (1–5)?', hint: '1 = Sangat fluktuatif, 5 = Sangat stabil.' },
+            { code: 'J10', type: 'yesno', label: 'Apakah keluarga memiliki sumber pendapatan alternatif?', hint: 'Ada sumber penghasilan lain jika usaha utama sepi.' },
+            { code: 'J11', type: 'pills', label: 'Apakah keluarga masih membutuhkan bantuan sosial untuk memenuhi kebutuhan dasar?', options: ['Ya', 'Sebagian', 'Tidak'], hint: 'Kesiapan keluarga bila tidak lagi menerima bansos konsumtif.' },
+            { code: 'J12', type: 'pills', label: 'Apakah Bapak/Ibu pernah mengikuti asesmen kesiapan graduasi atau kemandirian oleh pendamping?', options: ['Ya', 'Tidak', 'Tidak tahu'], hint: 'Penilaian kemandirian yang dilakukan pendamping.' },
+            { code: 'J13', type: 'yesno', label: 'Apakah Bapak/Ibu memiliki rencana pengembangan usaha?', hint: 'Rencana menambah produk, kapasitas, atau cabang.' },
+            { code: 'J14', type: 'text', label: 'Apa dukungan yang diperlukan agar keluarga semakin mandiri secara ekonomi?', hint: 'Pendapat responden tentang kebutuhan paling krusial.' }
+          ]
+        },
+        {
+          id: 'bagK',
+          title: 'K. Pemberdayaan Ekonomi Perempuan (K01–K09)',
+          desc: 'Mengukur peran, pengambilan keputusan, dan dampak ekonomi bagi perempuan.',
+          fields: [
+            { code: 'K01', type: 'pills', label: 'Siapa yang mengelola usaha yang memperoleh bantuan PPSE?', options: ['Penerima', 'Pasangan', 'Bersama', 'Lainnya'], hint: 'Siapa yang sehari-hari menjalankan usaha.' },
+            { code: 'K02', type: 'pills', label: 'Siapa yang menentukan penggunaan aset bantuan PPSE?', options: ['Penerima', 'Pasangan', 'Bersama', 'Lainnya'], hint: 'Pengambil keputusan utama atas aset bantuan.' },
+            { code: 'K03', type: 'pills', label: 'Siapa yang menentukan penggunaan pendapatan usaha?', options: ['Penerima', 'Pasangan', 'Bersama', 'Lainnya'], hint: 'Yang mengatur pemakaian uang hasil usaha.' },
+            { code: 'K04', type: 'scale', label: 'Seberapa besar bantuan PPSE meningkatkan kemampuan perempuan memperoleh pendapatan sendiri (1–5)?', hint: 'Pilih 97 jika tidak relevan.' },
+            { code: 'K05', type: 'scale', label: 'Seberapa besar bantuan PPSE meningkatkan keterlibatan perempuan dalam keputusan ekonomi keluarga (1–5)?', hint: '1 = Tidak meningkat, 5 = Sangat meningkat.' },
+            { code: 'K06', type: 'yesno', label: 'Apakah pekerjaan domestik menjadi kendala dalam menjalankan usaha?', hint: 'Beban mengurus rumah tangga/anak menghambat waktu usaha.' },
+            { code: 'K07', type: 'scale', label: 'Seberapa besar dukungan keluarga terhadap pelaksanaan usaha (1–5)?', hint: 'Dukungan suami/istri/anak dalam membantu usaha.' },
+            { code: 'K08', type: 'scale', label: 'Seberapa memadai akses perempuan terhadap pelatihan dan pemasaran (1–5)?', hint: 'Kemudahan mengikuti pelatihan & menjual produk.' },
+            { code: 'K09', type: 'text', label: 'Apa dukungan yang diperlukan untuk meningkatkan peran ekonomi perempuan?', hint: 'Misal: pelatihan waktu fleksibel, akses modal tanpa agunan, penitipan anak.' }
+          ]
+        },
+        {
+          id: 'bagL',
+          title: 'L. Kendala Pelaksanaan (L01–L21)',
+          desc: 'Identifikasi hambatan yang dialami selama menjalankan usaha PPSE.',
+          note: 'Skor 0 = Tidak mengalami, 1 = Sangat ringan, 2 = Ringan, 3 = Sedang, 4 = Berat, 5 = Sangat berat.',
+          fields: [
+            { code: 'L01', type: 'kendala', label: 'Hambatan keterbatasan modal usaha', hint: 'Kurangnya dana putar untuk bahan baku atau stok.' },
+            { code: 'L02', type: 'kendala', label: 'Hambatan kualitas barang bantuan', hint: 'Barang bantuan cepat rusak, kurang bagus, atau ternak sakit.' },
+            { code: 'L03', type: 'kendala', label: 'Hambatan ketidaksesuaian jenis bantuan dengan kebutuhan', hint: 'Bantuan yang diterima tidak sesuai rencana usaha.' },
+            { code: 'L04', type: 'kendala', label: 'Hambatan keterlambatan penyaluran bantuan', hint: 'Waktu tunggu pencairan/pengiriman terlalu lama.' },
+            { code: 'L05', type: 'kendala', label: 'Hambatan keterbatasan keterampilan', hint: 'Kurang menguasai teknik produksi atau pengolahan.' },
+            { code: 'L06', type: 'kendala', label: 'Hambatan keterbatasan pendampingan', hint: 'Jarang dikunjungi atau dibimbing petugas.' },
+            { code: 'L07', type: 'kendala', label: 'Hambatan kesulitan memperoleh bahan baku', hint: 'Bahan baku langka, jauh, atau musiman.' },
+            { code: 'L08', type: 'kendala', label: 'Hambatan tingginya biaya produksi', hint: 'Harga bahan baku, pakan, atau listrik/gas mahal.' },
+            { code: 'L09', type: 'kendala', label: 'Hambatan kesulitan pemasaran', hint: 'Susah mencari pembeli atau saluran distribusi.' },
+            { code: 'L10', type: 'kendala', label: 'Hambatan rendahnya permintaan pasar', hint: 'Sepi pembeli atau daya beli masyarakat turun.' },
+            { code: 'L11', type: 'kendala', label: 'Hambatan persaingan usaha', hint: 'Banyak pesaing dengan produk serupa.' },
+            { code: 'L12', type: 'kendala', label: 'Hambatan penyakit ternak atau hama tanaman', hint: 'Pilih 0 jika usaha bukan peternakan/pertanian.' },
+            { code: 'L13', type: 'kendala', label: 'Hambatan keterbatasan sarana dan prasarana', hint: 'Tempat usaha sempit, air susah, atau jalan rusak.' },
+            { code: 'L14', type: 'kendala', label: 'Hambatan keterbatasan akses pembiayaan', hint: 'Sulit mendapat pinjaman modal tambahan.' },
+            { code: 'L15', type: 'kendala', label: 'Hambatan keterbatasan akses teknologi', hint: 'Belum bisa pakai HP/aplikasi jualan atau alat modern.' },
+            { code: 'L16', type: 'kendala', label: 'Hambatan kondisi kesehatan penerima', hint: 'Sakit, usia lanjut, atau keterbatasan fisik.' },
+            { code: 'L17', type: 'kendala', label: 'Hambatan beban tanggungan keluarga', hint: 'Banyak anggota keluarga yang harus dibiayai/dirawat.' },
+            { code: 'L18', type: 'kendala', label: 'Hambatan kurangnya koordinasi antarinstansi', hint: 'Kesulitan mengurus izin atau layanan lintas dinas.' },
+            { code: 'L19', type: 'kendala', label: 'Hambatan kesulitan menyampaikan pengaduan', hint: 'Tidak tahu ke mana harus melapor jika ada kendala.' },
+            { code: 'L20', type: 'kendala_text', label: 'Hambatan kendala lain (sebutkan skor & uraian)', hint: 'Isi skor 0 jika tidak ada kendala tambahan.' },
+            { code: 'L21', type: 'textarea', label: 'Apa tiga kendala utama yang paling menghambat keberhasilan usaha Bapak/Ibu?', hint: 'Tuliskan berurutan: 1. ... 2. ... 3. ...' }
+          ]
+        },
+        {
+          id: 'bagM',
+          title: 'M. Kepuasan Penerima (M01–M15)',
+          desc: 'Tingkat kepuasan penerima terhadap seluruh tahapan program PPSE.',
+          note: 'Skala: 1 = Sangat tidak puas hingga 5 = Sangat puas; 97 jika tidak relevan.',
+          fields: [
+            { code: 'M01', type: 'puas', label: 'Kepuasan terhadap kejelasan informasi program', hint: 'Informasi awal syarat, jenis, dan hak penerima.' },
+            { code: 'M02', type: 'puas', label: 'Kepuasan terhadap kemudahan memenuhi persyaratan', hint: 'Kelengkapan administrasi pengajuan.' },
+            { code: 'M03', type: 'puas', label: 'Kepuasan terhadap proses verifikasi penerima', hint: 'Kunjungan dan pengecekan oleh petugas.' },
+            { code: 'M04', type: 'puas', label: 'Kepuasan terhadap transparansi penetapan penerima', hint: 'Keterbukaan siapa yang berhak menerima.' },
+            { code: 'M05', type: 'puas', label: 'Kepuasan terhadap ketepatan waktu penyaluran', hint: 'Kecepatan pencairan/pengiriman bantuan.' },
+            { code: 'M06', type: 'puas', label: 'Kepuasan terhadap kualitas barang bantuan', hint: 'Mutu, kondisi, dan ketahanan barang/ternak.' },
+            { code: 'M07', type: 'puas', label: 'Kepuasan terhadap kesesuaian bantuan dengan kebutuhan', hint: 'Kecocokan jenis barang dengan rencana usaha.' },
+            { code: 'M08', type: 'puas', label: 'Kepuasan terhadap kecukupan nilai bantuan', hint: 'Kecukupan nominal/jumlah untuk memulai usaha.' },
+            { code: 'M09', type: 'puas', label: 'Kepuasan terhadap pelayanan petugas', hint: 'Keramahan, responsivitas, dan sikap petugas.' },
+            { code: 'M10', type: 'puas', label: 'Kepuasan terhadap pelatihan yang diterima', hint: 'Pilih 97 jika tidak mendapat pelatihan.' },
+            { code: 'M11', type: 'puas', label: 'Kepuasan terhadap pendampingan yang diterima', hint: 'Pilih 97 jika tidak mendapat pendampingan.' },
+            { code: 'M12', type: 'puas', label: 'Kepuasan terhadap manfaat program terhadap usaha', hint: 'Dampak langsung terhadap jalannya usaha.' },
+            { code: 'M13', type: 'puas', label: 'Kepuasan terhadap manfaat program terhadap pendapatan', hint: 'Tambahan penghasilan yang dirasakan.' },
+            { code: 'M14', type: 'puas', label: 'Kepuasan terhadap manfaat program terhadap kesejahteraan keluarga', hint: 'Dampak bagi kehidupan keluarga sehari-hari.' },
+            { code: 'M15', type: 'puas', label: 'Kepuasan terhadap program PPSE secara keseluruhan', hint: 'Penilaian umum terhadap Program Sejahtera Wargane.' }
+          ]
+        },
+        {
+          id: 'bagN',
+          title: 'N. Rekomendasi Penerima (N01–N09)',
+          desc: 'Masukan kualitatif dan harapan penerima untuk perbaikan program PPSE Dinas Sosial.',
+          fields: [
+            { code: 'N01', type: 'textarea', label: 'Apa manfaat terbesar yang Bapak/Ibu peroleh dari PPSE?', hint: 'Catat poin utama jawaban responden.' },
+            { code: 'N02', type: 'textarea', label: 'Apa kekurangan utama program PPSE menurut Bapak/Ibu?', hint: 'Hal yang dirasa masih kurang dari program.' },
+            { code: 'N03', type: 'textarea', label: 'Apa perubahan paling penting dalam kehidupan keluarga sejak menerima bantuan?', hint: 'Perubahan nyata ekonomi maupun sosial.' },
+            { code: 'N04', type: 'textarea', label: 'Apa bantuan tambahan yang diperlukan untuk mengembangkan usaha?', hint: 'Alat, modal, atau fasilitas lanjutan.' },
+            { code: 'N05', type: 'textarea', label: 'Apa jenis pelatihan yang paling dibutuhkan?', hint: 'Keterampilan spesifik yang diinginkan.' },
+            { code: 'N06', type: 'textarea', label: 'Apa yang perlu diperbaiki dalam mekanisme pendampingan?', hint: 'Misal: frekuensi kunjungan, materi bimbingan.' },
+            { code: 'N07', type: 'textarea', label: 'Apa dukungan pemasaran yang diperlukan dari pemerintah?', hint: 'Misal: bazar, kemitraan toko/hotel, promosi digital.' },
+            { code: 'N08', type: 'textarea', label: 'Apa saran Bapak/Ibu kepada Dinas Sosial untuk memperbaiki PPSE?', hint: 'Saran bebas untuk perbaikan kebijakan.' },
+            { code: 'N09', type: 'textarea', label: 'Apa harapan Bapak/Ibu terhadap perkembangan usaha dalam dua tahun mendatang?', hint: 'Target atau cita-cita usaha penerima.' }
+          ]
+        },
+        {
+          id: 'bagO',
+          title: 'O. Observasi, Verifikasi & Validasi Akhir',
+          desc: 'Diisi langsung oleh surveyor berdasarkan pengamatan fisik di lokasi, lalu lengkapi validasi.',
+          note: 'Catat sesuai/tidak sesuai, ada/tidak ada, atau belum dapat diperiksa sesuai objek.',
+          fields: [
+            { code: 'O01', type: 'pills', label: 'Apakah identitas penerima sesuai dengan database resmi?', options: ['Sesuai', 'Tidak sesuai', 'Belum dapat diperiksa'], hint: 'Cek KTP/KK dengan daftar 100 KPM.' },
+            { code: 'O02', type: 'pills', label: 'Apakah lokasi penerima sesuai dengan database?', options: ['Sesuai', 'Tidak sesuai', 'Belum dapat diperiksa'], hint: 'Kesesuaian alamat rumah saat kunjungan.' },
+            { code: 'O03', type: 'pills', label: 'Apakah aset bantuan dapat ditemukan saat kunjungan?', options: ['Ada seluruhnya', 'Ada sebagian', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Observasi langsung barang/ternak bantuan.' },
+            { code: 'O04', type: 'pills', label: 'Apakah jenis aset yang ditemukan sesuai dengan database?', options: ['Sesuai', 'Tidak sesuai', 'Belum dapat diperiksa'], hint: 'Cek spesifikasi/jenis barang.' },
+            { code: 'O05', type: 'pills', label: 'Bagaimana kondisi fisik aset bantuan yang dapat diperiksa?', options: ['Baik/terawat', 'Kurang terawat', 'Rusak', 'Tidak ada aset'], hint: 'Penilaian fisik langsung oleh surveyor.' },
+            { code: 'O06', type: 'pills', label: 'Apakah aktivitas usaha terlihat atau dapat diverifikasi?', options: ['Terlihat aktif', 'Ada tanda usaha (tidak sedang produksi)', 'Tidak terlihat', 'Belum dapat diperiksa'], hint: 'Bukti nyata kegiatan usaha di lokasi.' },
+            { code: 'O07', type: 'pills', label: 'Apakah produk atau hasil usaha dapat ditemukan?', options: ['Ada', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Stok barang jadi, ternak, atau hasil panen.' },
+            { code: 'O08', type: 'pills', label: 'Apakah tempat usaha, kandang atau lahan dapat diperiksa?', options: ['Dapat diperiksa', 'Tidak dapat diperiksa', 'Tidak ada tempat khusus'], hint: 'Observasi lokasi produksi.' },
+            { code: 'O09', type: 'pills', label: 'Apakah tersedia bukti transaksi usaha?', options: ['Ada', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Nota pembelian, kuitansi, atau bukti transfer.' },
+            { code: 'O10', type: 'pills', label: 'Apakah tersedia catatan keuangan usaha?', options: ['Ada', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Buku kas sederhana atau catatan penjualan.' },
+            { code: 'O11', type: 'pills', label: 'Apakah tersedia bukti penjualan produk atau jasa?', options: ['Ada', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Struk, chat order, atau daftar pelanggan.' },
+            { code: 'O12', type: 'pills', label: 'Apakah tersedia bukti pendampingan?', options: ['Ada', 'Tidak ada', 'Belum dapat diperiksa'], hint: 'Buku kunjungan, foto kegiatan, atau grup WA pendampingan.' },
+            { code: 'O13', type: 'pills', label: 'Bagaimana kondisi umum tempat tinggal berdasarkan observasi?', options: ['Layak', 'Perlu perbaikan', 'Indikasi tidak layak'], hint: 'Pengamatan atap, lantai, dinding, dan sanitasi.' },
+            { code: 'O14', type: 'pills', label: 'Apakah jawaban responden sesuai dengan hasil observasi yang dapat diperiksa?', options: ['Sesuai', 'Sebagian sesuai', 'Tidak sesuai'], hint: 'Cross-check antara ucapan responden dan fakta lapangan.' },
+            { code: 'O15', type: 'pills', label: 'Apakah dokumentasi aset atau usaha telah dilakukan dengan persetujuan responden?', options: ['Ya, sudah foto', 'Tidak diizinkan', 'Belum sempat'], hint: 'Pastikan izin foto sebelum memotret.' },
+            { code: 'O16', type: 'textarea', label: 'Apa catatan khusus surveyor berdasarkan kunjungan?', hint: 'Temuan unik, ketidaksesuaian, atau kondisi khusus keluarga.' },
+            { code: 'O17', type: 'text', label: 'Apakah diperlukan verifikasi ulang dan apa alasannya?', hint: 'Misal: "Tidak perlu" atau "Ya, karena aset tidak di lokasi saat kunjungan".' },
+            { code: 'VAL_JAM_SELESAI', type: 'time', label: 'Jam Selesai Wawancara', hint: 'Catat waktu berakhirnya wawancara.' },
+            { code: 'VAL_STATUS', type: 'pills', label: 'Kelengkapan / Status Verifikasi', options: ['Lengkap & Terverifikasi', 'Perlu Cek Ulang', 'Draft / Belum Selesai'], hint: 'Status akhir dokumen kuesioner ini.' },
+            { code: 'VAL_SUPERVISOR', type: 'text', label: 'Supervisor / Tanggal Verifikasi', hint: 'Diisi saat pemeriksaan supervisor.' },
+            { code: 'CATATAN_AKHIR', type: 'textarea', label: 'Catatan Lapangan Tambahan (Opsional)', hint: 'Fitur catatan bebas: tulis kesan umum, kendala wawancara, atau informasi penting lain dari responden ini.' }
+          ]
+        }
+      ];
+
+      /* 5 Modul Klaster Usaha */
+      const CLUSTER_MODULES = {
+        'Peternakan': {
+          note: 'Belum ada penjualan tidak otomatis berarti gagal; ternak yang masih dipelihara adalah aset produktif.',
+          fields: [
+            { code: 'PT01', type: 'text', label: 'Apa jenis ternak yang Bapak/Ibu terima?', hint: 'Misal: Kambing Jawa Randu, Domba, Ayam Kampung, Lele.' },
+            { code: 'PT02', type: 'number', label: 'Berapa ekor ternak yang diterima sebagai bantuan?', hint: 'Jumlah awal saat serah terima.' },
+            { code: 'PT03', type: 'number', label: 'Berapa ekor ternak bantuan yang masih dipelihara?', hint: 'Ternak induk/awal yang masih hidup & dimiliki.' },
+            { code: 'PT04', type: 'number', label: 'Berapa ekor ternak yang lahir sejak bantuan diterima?', hint: 'Total anakan yang lahir.' },
+            { code: 'PT05', type: 'number', label: 'Berapa ekor ternak tambahan yang dibeli dengan dana sendiri sejak menerima bantuan?', hint: 'Pembelian mandiri untuk menambah populasi.' },
+            { code: 'PT06', type: 'number', label: 'Berapa ekor ternak terkait usaha yang mati sejak bantuan diterima?', hint: 'Isi 0 jika tidak ada yang mati.' },
+            { code: 'PT07', type: 'number', label: 'Berapa ekor ternak terkait usaha yang dijual sejak bantuan diterima?', hint: 'Total ekor yang sudah laku terjual.' },
+            { code: 'PT08', type: 'number', label: 'Berapa ekor ternak terkait usaha yang dialihkan atau hilang sejak bantuan diterima?', hint: 'Misal: dicuri, diberikan orang lain, atau disembelih sendiri.' },
+            { code: 'PT09', type: 'number', label: 'Berapa total ternak terkait usaha yang dimiliki saat ini?', hint: 'Total seluruh ekor (induk + anakan + beli sendiri) di kandang saat ini.' },
+            { code: 'PT10', type: 'rp', label: 'Berapa total penerimaan penjualan ternak sejak menerima bantuan (Rp)?', hint: 'Total uang hasil penjualan ternak hingga saat survei.' },
+            { code: 'PT11', type: 'rp', label: 'Berapa rata-rata biaya pakan per bulan (Rp)?', hint: 'Konsentrat, dedak, atau biaya mencari rumput.' },
+            { code: 'PT12', type: 'rp', label: 'Berapa biaya kesehatan ternak per bulan (Rp)?', hint: 'Vitamin, obat cacing, atau mantri hewan.' },
+            { code: 'PT13', type: 'rp', label: 'Berapa biaya pemeliharaan lainnya per bulan (Rp)?', hint: 'Listrik kandang, air, perbaikan kandang.' },
+            { code: 'PT14', type: 'rp', label: 'Berapa perkiraan nilai ternak yang masih dimiliki saat ini (Rp)?', hint: 'Estimasi harga jual seluruh ternak yang ada di kandang sekarang.' },
+            { code: 'PT15', type: 'yesno', label: 'Apakah Bapak/Ibu memperoleh pendampingan teknis peternakan?', hint: 'Penyuluhan cara merawat, pakan, atau kesehatan ternak.' },
+            { code: 'PT16', type: 'yesno', label: 'Apakah kandang yang digunakan memadai untuk ternak?', hint: 'Kebersihan, atap, dan ukuran kandang.' },
+            { code: 'PT17', type: 'text', label: 'Apa kendala utama yang dihadapi dalam pemeliharaan ternak?', hint: 'Misal: pakan mahal saat kemarau, penyakit kembung/PMK.' },
+            { code: 'PT18', type: 'text', label: 'Apa rencana Bapak/Ibu untuk mengembangkan usaha peternakan?', hint: 'Misal: penggemukan, pembibitan, atau tambah kandang.' }
+          ]
+        },
+        'Makanan dan minuman': {
+          note: 'Gunakan periode produksi yang sebanding; nilai uang dalam rupiah.',
+          fields: [
+            { code: 'MM01', type: 'dual_text', label: 'Apa jenis makanan atau minuman yang diproduksi?', hint: 'Contoh: Keripik tempe, jajanan pasar, es teh/kopi.' },
+            { code: 'MM02', type: 'dual_num', label: 'Berapa hari dalam sebulan Bapak/Ibu melakukan produksi?', hint: 'Jumlah hari kerja produksi rata-rata per bulan (0–31).' },
+            { code: 'MM03', type: 'dual_text', label: 'Berapa volume produksi per bulan dan apa satuannya?', hint: 'Contoh: "200 bungkus" atau "50 kg".' },
+            { code: 'MM04', type: 'dual_text', label: 'Berapa volume produk yang terjual per bulan dan apa satuannya?', hint: 'Jumlah yang laku terjual per bulan.' },
+            { code: 'MM05', type: 'dual_rp', label: 'Berapa omzet penjualan per bulan (Rp)?', hint: 'Total uang penjualan kotor per bulan.' },
+            { code: 'MM06', type: 'dual_rp', label: 'Berapa biaya bahan baku per bulan (Rp)?', hint: 'Belanja tepung, minyak, gula, daging, dll.' },
+            { code: 'MM07', type: 'dual_rp', label: 'Berapa biaya kemasan per bulan (Rp)?', hint: 'Plastik, dus, stiker label, cup.' },
+            { code: 'MM08', type: 'dual_rp', label: 'Berapa biaya operasional lain per bulan (Rp)?', hint: 'Gas elpiji, listrik, transportasi belanja.' },
+            { code: 'MM09', type: 'dual_rp', label: 'Berapa keuntungan bersih per bulan setelah dikurangi seluruh biaya usaha (Rp)?', hint: 'Laba bersih usaha makanan/minuman.' },
+            { code: 'MM10', type: 'dual_num', label: 'Berapa perkiraan jumlah pelanggan per bulan?', hint: 'Perkiraan jumlah pembeli atau warung titipan.' },
+            { code: 'MM11', type: 'dual_text', label: 'Apa legalitas usaha yang dimiliki, jika ada?', hint: 'Contoh: NIB, PIRT, Sertifikat Halal, atau Belum ada.' },
+            { code: 'MM12', type: 'dual_text', label: 'Di wilayah mana produk dipasarkan?', hint: 'Contoh: Sekitar desa, pasar kecamatan, atau online luar kota.' }
+          ]
+        },
+        'Jasa dan perdagangan': {
+          note: 'Gunakan periode produksi/operasional yang sebanding; nilai uang dalam rupiah.',
+          fields: [
+            { code: 'JP01', type: 'dual_text', label: 'Apa jenis usaha jasa atau perdagangan Bapak/Ibu?', hint: 'Contoh: Warung kelontong, bengkel, laundry, potong rambut.' },
+            { code: 'JP02', type: 'dual_rp', label: 'Berapa nilai persediaan barang atau aset usaha (Rp)?', hint: 'Nilai stok barang dagangan atau peralatan jasa.' },
+            { code: 'JP03', type: 'dual_rp', label: 'Berapa modal kerja yang digunakan (Rp)?', hint: 'Modal tunai perputaran belanja barang.' },
+            { code: 'JP04', type: 'dual_num', label: 'Berapa hari usaha beroperasi dalam sebulan?', hint: 'Jumlah hari buka per bulan (0–31).' },
+            { code: 'JP05', type: 'dual_num', label: 'Berapa jumlah pelanggan per bulan?', hint: 'Perkiraan rata-rata pelanggan.' },
+            { code: 'JP06', type: 'dual_rp', label: 'Berapa omzet usaha per bulan (Rp)?', hint: 'Total pemasukan kotor per bulan.' },
+            { code: 'JP07', type: 'dual_rp', label: 'Berapa harga pokok penjualan atau biaya langsung per bulan (Rp)?', hint: 'Biaya kulakan barang dagangan atau bahan habis pakai jasa.' },
+            { code: 'JP08', type: 'dual_rp', label: 'Berapa biaya operasional lainnya per bulan (Rp)?', hint: 'Listrik, sewa lapak, plastik, dll.' },
+            { code: 'JP09', type: 'dual_rp', label: 'Berapa keuntungan bersih usaha per bulan (Rp)?', hint: 'Laba bersih per bulan.' },
+            { code: 'JP10', type: 'dual_num', label: 'Berapa orang tenaga kerja yang terlibat?', hint: 'Jumlah orang yang bekerja menjaga/mengelola.' },
+            { code: 'JP11', type: 'dual_text', label: 'Bagaimana akses Bapak/Ibu terhadap pemasok dan pasar?', hint: 'Misal: Mudah/lancar, cukup, atau sulit.' },
+            { code: 'JP12', type: 'dual_text', label: 'Apa kendala utama dalam menjalankan usaha?', hint: 'Misal: Banyak hutang bon pembeli, persaingan minimarket.' }
+          ]
+        },
+        'Kerajinan dan menjahit': {
+          note: 'Gunakan periode produksi yang sebanding; nilai uang dalam rupiah.',
+          fields: [
+            { code: 'KM01', type: 'dual_text', label: 'Apa jenis produk kerajinan atau jasa menjahit yang ditawarkan?', hint: 'Contoh: Permak/jahit baju, anyaman bambu, tas rajut.' },
+            { code: 'KM02', type: 'dual_num', label: 'Berapa jumlah alat produksi yang digunakan?', hint: 'Jumlah mesin jahit, obras, atau alat kerja utama.' },
+            { code: 'KM03', type: 'dual_text', label: 'Berapa kapasitas produksi per bulan beserta satuannya?', hint: 'Contoh: "30 potong baju" atau "50 buah anyaman".' },
+            { code: 'KM04', type: 'dual_num', label: 'Berapa pesanan yang diterima per bulan?', hint: 'Jumlah order rata-rata per bulan.' },
+            { code: 'KM05', type: 'dual_num', label: 'Berapa jumlah pelanggan per bulan?', hint: 'Perkiraan jumlah pemesan per bulan.' },
+            { code: 'KM06', type: 'dual_rp', label: 'Berapa omzet usaha per bulan (Rp)?', hint: 'Total penerimaan kotor per bulan.' },
+            { code: 'KM07', type: 'dual_rp', label: 'Berapa biaya bahan baku per bulan (Rp)?', hint: 'Benang, kain, resleting, bambu, cat, dll.' },
+            { code: 'KM08', type: 'dual_rp', label: 'Berapa biaya operasional lain per bulan (Rp)?', hint: 'Listrik mesin, jarum, oli mesin, pengiriman.' },
+            { code: 'KM09', type: 'dual_rp', label: 'Berapa keuntungan bersih usaha per bulan (Rp)?', hint: 'Laba bersih per bulan.' },
+            { code: 'KM10', type: 'dual_text', label: 'Sejauh mana jangkauan pemasaran produk atau jasa?', hint: 'Contoh: Tetangga desa, kecamatan, atau luar daerah/online.' },
+            { code: 'KM11', type: 'dual_text', label: 'Bagaimana kondisi alat produksi yang digunakan?', hint: 'Contoh: Baik/lancar, perlu servis, atau rusak.' },
+            { code: 'KM12', type: 'dual_text', label: 'Apa kebutuhan utama untuk mengembangkan usaha?', hint: 'Misal: Mesin obras, modal kain, atau pelatihan pola.' }
+          ]
+        },
+        'Pertanian dan perkebunan': {
+          note: 'Gunakan periode musim tanam/panen yang sebanding; nilai uang dalam rupiah.',
+          fields: [
+            { code: 'PK01', type: 'dual_text', label: 'Apa jenis komoditas yang diusahakan?', hint: 'Contoh: Padi, cabai, jagung, alpukat, jahe.' },
+            { code: 'PK02', type: 'dual_text', label: 'Berapa luas lahan yang diusahakan beserta satuannya?', hint: 'Contoh: "500 m2" atau "0,25 ha" atau "200 polybag".' },
+            { code: 'PK03', type: 'dual_text', label: 'Bagaimana status penguasaan lahan usaha?', hint: 'Contoh: Milik sendiri, sewa, bagi hasil (maro), atau pekarangan.' },
+            { code: 'PK04', type: 'dual_text', label: 'Berapa jumlah produksi dalam satu musim panen beserta satuannya?', hint: 'Contoh: "800 kg gabah" atau "120 kg cabai".' },
+            { code: 'PK05', type: 'dual_rp', label: 'Berapa harga jual hasil produksi per satuan (Rp)?', hint: 'Harga rata-rata per kg/kwintal saat panen.' },
+            { code: 'PK06', type: 'dual_rp', label: 'Berapa total penerimaan dalam satu musim (Rp)?', hint: 'Total uang hasil jual panen satu musim.' },
+            { code: 'PK07', type: 'dual_rp', label: 'Berapa biaya benih atau bibit per musim (Rp)?', hint: 'Biaya pembelian bibit/benih.' },
+            { code: 'PK08', type: 'dual_rp', label: 'Berapa biaya pupuk dan sarana produksi per musim (Rp)?', hint: 'Pupuk, pestisida, mulsa, dll.' },
+            { code: 'PK09', type: 'dual_rp', label: 'Berapa biaya tenaga kerja dan biaya lainnya per musim (Rp)?', hint: 'Ongkos traktor, tanam, panen, sewa lahan.' },
+            { code: 'PK10', type: 'dual_rp', label: 'Berapa keuntungan bersih dalam satu musim (Rp)?', hint: 'Total penerimaan dikurangi seluruh biaya musim.' },
+            { code: 'PK11', type: 'dual_text', label: 'Bagaimana akses Bapak/Ibu terhadap pasar hasil produksi?', hint: 'Jual ke tengkulak, pasar langsung, atau kelompok tani.' },
+            { code: 'PK12', type: 'dual_text', label: 'Apa kendala utama dalam proses produksi?', hint: 'Misal: Kekeringan, hama wereng/tikus, pupuk langka.' }
+          ]
+        }
+      };
+
+      /* =========================================================
+         STATE & STORAGE
+         ========================================================= */
+      let currentStep = 0;
+      let formData = loadDraft();
+
+      function nowTimeStr() {
+        const d = new Date();
+        return d.toTimeString().slice(0, 5);
+      }
+      function todayDateStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function newBlankData(keepMeta = false) {
+        return {
+          _id: 'kpm_' + Date.now(),
+          _updatedAt: new Date().toISOString(),
+          ID_SURVEYOR: keepMeta ? (formData.ID_SURVEYOR || '') : '',
+          ID_WIL: keepMeta ? (formData.ID_WIL || '') : '',
+          ID_TGL: todayDateStr(),
+          ID_JAM_MULAI: nowTimeStr(),
+          ID_KLASTER: 'Peternakan',
+          ID_STATUS: 'Berlangsung'
+        };
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) { }
+        return newBlankData();
+      }
+
+      function saveDraft() {
+        formData._updatedAt = new Date().toISOString();
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
+      }
+
+      function getSavedRecords() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch { return []; }
+      }
+
+      let activeUser = null;
+      let serverRespondents = [];
+
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, {
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', ...(options.headers || {}) },
+          ...options,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Terjadi kesalahan server.');
+        return data;
+      }
+
+      async function refreshDashboardData() {
+        if (!activeUser) return;
+        try {
+          const res = await apiFetch('/api/respondents');
+          serverRespondents = res.respondents || [];
+          document.getElementById('savedCount').textContent = res.stats?.total ?? serverRespondents.length;
+          document.getElementById('statTotal').textContent = res.stats?.total ?? 0;
+          document.getElementById('statUntab').textContent = res.stats?.untabulated ?? 0;
+          document.getElementById('statTab').textContent = res.stats?.tabulated ?? 0;
+          document.getElementById('recapSafiq').textContent = res.recap?.safiq_total ?? 0;
+          document.getElementById('recapFarik').textContent = res.recap?.farik_total ?? 0;
+          document.getElementById('recapAll').textContent = res.recap?.all_total ?? 0;
+          document.getElementById('recapAllTab').textContent = res.recap?.all_tabulated ?? 0;
+          renderSavedList(document.getElementById('searchSaved')?.value || '');
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function saveRecordToList(resetFormAfter = true) {
+        if (!activeUser) {
+          document.getElementById('loginOverlay').classList.add('show');
+          return false;
+        }
+        if (!formData.VAL_JAM_SELESAI) formData.VAL_JAM_SELESAI = nowTimeStr();
+        try {
+          await apiFetch('/api/respondents', {
+            method: 'POST',
+            body: JSON.stringify({
+              id: formData._dbId || null,
+              answers: formData,
+            }),
+          });
+          await refreshDashboardData();
+          if (resetFormAfter) {
+            formData = newBlankData(true);
+            formData.ID_SURVEYOR = activeUser.access_code;
+            saveDraft();
+            currentStep = 0;
+            renderStep();
+            showToast('Tersimpan! Form siap untuk responden berikutnya');
+          } else {
+            showToast('Data responden tersimpan ke database');
+          }
+          return true;
+        } catch (err) {
+          showToast('Gagal simpan: ' + err.message);
+          return false;
+        }
+      }
+
+      function updateSavedCount() {
+        document.getElementById('savedCount').textContent = getSavedRecords().length;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      /* Auto Calculate B09 (Total Pendapatan) & B18 (Total Pengeluaran) */
+      function recalcB() {
+        const incCodes = ['B04', 'B05', 'B06', 'B07', 'B08'];
+        const expCodes = ['B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B17'];
+        ['sbl', 'skg'].forEach(p => {
+          let sumInc = 0, hasInc = false;
+          incCodes.forEach(c => {
+            const v = Number(formData[c + '_' + p]);
+            if (!isNaN(v) && formData[c + '_' + p] !== '' && formData[c + '_' + p] !== undefined) {
+              sumInc += v; hasInc = true;
+            }
+          });
+          if (hasInc) {
+            formData['B09_' + p] = sumInc;
+            const el = document.querySelector(`[data-key="B09_${p}"]`);
+            if (el) { el.value = sumInc; el.dispatchEvent(new Event('input')); }
+          }
+
+          let sumExp = 0, hasExp = false;
+          expCodes.forEach(c => {
+            const v = Number(formData[c + '_' + p]);
+            if (!isNaN(v) && formData[c + '_' + p] !== '' && formData[c + '_' + p] !== undefined) {
+              sumExp += v; hasExp = true;
+            }
+          });
+          if (hasExp) {
+            formData['B18_' + p] = sumExp;
+            const el = document.querySelector(`[data-key="B18_${p}"]`);
+            if (el) { el.value = sumExp; el.dispatchEvent(new Event('input')); }
+          }
+        });
+      }
+
+      /* =========================================================
+         RENDER ENGINE
+         ========================================================= */
+      const container = document.getElementById('formContainer');
+      const stepChips = document.getElementById('stepChips');
+
+      const SHORT_LABELS = {
+        identitas: 'Identitas', bagA: 'A · Keluarga', bagB1: 'B1 · Ekonomi', bagB2: 'B2 · Aset',
+        bagC: 'C · Sasaran', bagD: 'D · Salur', bagE: 'E · Usaha', klaster: 'Klaster',
+        bagF: 'F · Manfaat', bagG: 'G · Sosial', bagH: 'H · Latih', bagI: 'I · OPD',
+        bagJ: 'J · Lanjut', bagK: 'K · Perempuan', bagL: 'L · Kendala', bagM: 'M · Puas',
+        bagN: 'N · Saran', bagO: 'O · Observasi'
+      };
+
+      function getSectionFields(sec) {
+        let raw = [];
+        if (sec.isCluster) {
+          const kl = formData.ID_KLASTER || 'Peternakan';
+          raw = (CLUSTER_MODULES[kl] || CLUSTER_MODULES['Peternakan']).fields;
+        } else {
+          raw = sec.fields || [];
+        }
+        return raw.filter(f => !f.showIf || f.showIf(formData));
+      }
+
+      const CONDITIONAL_PARENTS = new Set(['D12', 'D16', 'E01', 'E02', 'H01', 'H02', 'H05', 'H12', 'I15', 'I17', 'I19', 'L20']);
+
+      function countAnswered(fields) {
+        let filled = 0;
+        fields.forEach(f => {
+          if (f.type.startsWith('dual_')) {
+            if ((formData[f.code + '_sbl'] ?? '') !== '' || (formData[f.code + '_skg'] ?? '') !== '') filled++;
+          } else if ((formData[f.code] ?? '') !== '') {
+            filled++;
+          }
+        });
+        return filled;
+      }
+
+      function renderStepChips() {
+        stepChips.innerHTML = '';
+        SECTIONS.forEach((s, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = i === currentStep;
+          const done = countAnswered(getSectionFields(s)) > 0;
+          btn.className = 'step-chip' + (active ? ' active' : '');
+          btn.innerHTML = (done ? '<span class="chip-done"></span>' : '') + (SHORT_LABELS[s.id] || s.title);
+          btn.addEventListener('click', () => {
+            currentStep = i;
+            renderStep();
+          });
+          stepChips.appendChild(btn);
+          if (active) {
+            requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
+          }
+        });
+      }
+
+      function formatRpPreview(val) {
+        const num = Number(val);
+        if (!val || isNaN(num)) return '';
+        return 'Rp ' + num.toLocaleString('id-ID');
+      }
+
+      function setVal(key, val, fieldObj) {
+        formData[key] = val;
+        if (fieldObj?.calcInc || fieldObj?.calcExp) recalcB();
+        saveDraft();
+        if (CONDITIONAL_PARENTS.has(key)) {
+          const y = window.scrollY;
+          renderStep(false);
+          window.scrollTo(0, y);
+          return;
+        }
+        const statEl = document.getElementById('secStat');
+        if (statEl) {
+          const fields = getSectionFields(SECTIONS[currentStep]);
+          statEl.textContent = `${countAnswered(fields)} / ${fields.length} terisi`;
+        }
+      }
+
+      function createInputEl(key, inputType, placeholder, readonly, fieldObj) {
+        if (inputType === 'rp') {
+          const outer = document.createElement('div');
+          const wrap = document.createElement('div');
+          wrap.className = 'rp-wrap';
+          const pre = document.createElement('span');
+          pre.className = 'rp-prefix';
+          pre.textContent = 'Rp';
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.inputMode = 'numeric';
+          inp.placeholder = placeholder || '0';
+          inp.value = formData[key] ?? '';
+          inp.dataset.key = key;
+          if (readonly) inp.readOnly = true;
+          const fmt = document.createElement('div');
+          fmt.className = 'rp-fmt';
+          fmt.textContent = formatRpPreview(inp.value);
+          inp.addEventListener('input', () => {
+            fmt.textContent = formatRpPreview(inp.value);
+            if (!readonly) setVal(key, inp.value, fieldObj);
+          });
+          wrap.append(pre, inp);
+          outer.append(wrap, fmt);
+          return outer;
+        }
+        const inp = document.createElement('input');
+        inp.type = inputType === 'number' ? 'number' : inputType === 'date' ? 'date' : inputType === 'time' ? 'time' : 'text';
+        if (inputType === 'number') inp.inputMode = 'numeric';
+        inp.placeholder = placeholder || '';
+        inp.value = formData[key] ?? '';
+        inp.dataset.key = key;
+        if (readonly) inp.readOnly = true;
+        inp.addEventListener('input', () => setVal(key, inp.value, fieldObj));
+        return inp;
+      }
+
+      function createPillsEl(key, options, includeSpecial = true) {
+        const wrap = document.createElement('div');
+        wrap.className = 'pill-group';
+        const allOpts = includeSpecial ? [...options, { v: '97', l: '97 Tdk Relevan', sp: true }, { v: '98', l: '98 Tdk Tahu', sp: true }, { v: '99', l: '99 Menolak', sp: true }] : options;
+
+        allOpts.forEach(o => {
+          const val = typeof o === 'string' ? o : o.v;
+          const lbl = typeof o === 'string' ? o : o.l;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-pill' + (o.sp ? ' special' : '') + (formData[key] === val ? ' active' : '');
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            wrap.querySelectorAll('.opt-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            setVal(key, val);
+          });
+          wrap.appendChild(btn);
+        });
+        return wrap;
+      }
+
+      function createScaleEl(key, scaleArr, allow97 = true) {
+        const outer = document.createElement('div');
+        const row = document.createElement('div');
+        row.className = 'scale-row' + (scaleArr.length === 6 ? ' six' : '');
+        scaleArr.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'scale-btn' + (formData[key] === item.v ? ' active' : '');
+          btn.innerHTML = `${item.v}<small>${item.l}</small>`;
+          btn.addEventListener('click', () => {
+            outer.querySelectorAll('.scale-btn, .opt-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            setVal(key, item.v);
+          });
+          row.appendChild(btn);
+        });
+        outer.appendChild(row);
+        if (allow97) {
+          const sp = document.createElement('div');
+          sp.className = 'pill-group';
+          sp.style.marginTop = '6px';
+          const b97 = document.createElement('button');
+          b97.type = 'button';
+          b97.className = 'opt-pill special' + (formData[key] === '97' ? ' active' : '');
+          b97.textContent = '97 Tidak Relevan';
+          b97.addEventListener('click', () => {
+            outer.querySelectorAll('.scale-btn, .opt-pill').forEach(b => b.classList.remove('active'));
+            b97.classList.add('active');
+            setVal(key, '97');
+          });
+          sp.appendChild(b97);
+          outer.appendChild(sp);
+        }
+        return outer;
+      }
+
+      function renderField(f) {
+        const card = document.createElement('div');
+        card.className = 'q-card' + (f.readonly ? ' highlight-auto' : '');
+
+        const head = document.createElement('div');
+        head.className = 'q-head';
+        head.innerHTML = `<span class="q-code">${f.code}</span><div class="q-title">${f.label}</div>`;
+        card.appendChild(head);
+
+        if (f.hint) {
+          const hint = document.createElement('div');
+          hint.className = 'q-hint';
+          hint.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>${f.hint}</span>`;
+          card.appendChild(hint);
+        }
+
+        if (f.type === 'text' || f.type === 'number' || f.type === 'date' || f.type === 'time' || f.type === 'rp') {
+          card.appendChild(createInputEl(f.code, f.type, '', f.readonly, f));
+        } else if (f.type === 'textarea') {
+          const ta = document.createElement('textarea');
+          ta.value = formData[f.code] ?? '';
+          ta.placeholder = 'Ketik jawaban responden...';
+          ta.addEventListener('input', () => setVal(f.code, ta.value));
+          card.appendChild(ta);
+        } else if (f.type === 'select') {
+          const sel = document.createElement('select');
+          f.options.forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o; opt.textContent = o;
+            if (formData[f.code] === o) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', () => setVal(f.code, sel.value));
+          card.appendChild(sel);
+        } else if (f.type === 'yesno') {
+          card.appendChild(createPillsEl(f.code, [{ v: '1', l: '1 · Ya' }, { v: '0', l: '0 · Tidak' }], true));
+        } else if (f.type === 'pills') {
+          card.appendChild(createPillsEl(f.code, f.options, !['ID_STATUS', 'PERSETUJUAN', 'VAL_STATUS'].includes(f.code)));
+        } else if (f.type === 'scale') {
+          card.appendChild(createScaleEl(f.code, SCALE_1_5, true));
+        } else if (f.type === 'puas') {
+          card.appendChild(createScaleEl(f.code, SCALE_PUAS, true));
+        } else if (f.type === 'kendala') {
+          card.appendChild(createScaleEl(f.code, SCALE_KENDALA, false));
+        } else if (f.type === 'kendala_text') {
+          card.appendChild(createScaleEl(f.code, SCALE_KENDALA, false));
+          if (Number(formData[f.code]) > 0) {
+            const inp = createInputEl(f.code + '_URAIAN', 'text', 'Uraian kendala lain...', false, f);
+            inp.style.marginTop = '8px';
+            card.appendChild(inp);
+          }
+        } else if (f.type.startsWith('dual_')) {
+          const subType = f.type.replace('dual_', '');
+          const grid = document.createElement('div');
+          grid.className = 'dual-grid';
+          [
+            { suffix: '_sbl', title: 'Sebelum Bantuan', cls: '' },
+            { suffix: '_skg', title: 'Saat Survei', cls: 'now' }
+          ].forEach(p => {
+            const box = document.createElement('div');
+            box.className = 'period-box';
+            box.innerHTML = `<span class="period-label ${p.cls}">${p.title}</span>`;
+            const key = f.code + p.suffix;
+            if (subType === 'scale') {
+              box.appendChild(createScaleEl(key, SCALE_1_5, true));
+            } else if (subType === 'opd') {
+              box.appendChild(createPillsEl(key, [{ v: '1', l: '1 · Ya' }, { v: '0', l: '0 · Tdk' }, { v: '98', l: '98 · Tdk Tahu' }], false));
+            } else {
+              box.appendChild(createInputEl(key, subType === 'num' ? 'number' : subType, '', f.readonly, f));
+            }
+            grid.appendChild(box);
+          });
+          card.appendChild(grid);
+        }
+
+        return card;
+      }
+
+      function renderStep(scrollToTop = true) {
+        const sec = SECTIONS[currentStep];
+        renderStepChips();
+        document.getElementById('progText').textContent = `${currentStep + 1} / ${SECTIONS.length}`;
+        document.getElementById('progFill').style.width = `${Math.round(((currentStep + 1) / SECTIONS.length) * 100)}%`;
+
+        document.getElementById('btnPrev').disabled = currentStep === 0;
+        const btnNext = document.getElementById('btnNext');
+        if (currentStep === SECTIONS.length - 1) {
+          btnNext.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Simpan &amp; Selesai</span>`;
+        } else {
+          btnNext.innerHTML = `<span>Lanjut</span><svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+        }
+
+        container.innerHTML = '';
+
+        let activeTitle = sec.title;
+        let activeDesc = sec.desc;
+        let activeNote = sec.note;
+        let fields = getSectionFields(sec);
+
+        if (sec.isCluster) {
+          const klaster = formData.ID_KLASTER || 'Peternakan';
+          const mod = CLUSTER_MODULES[klaster] || CLUSTER_MODULES['Peternakan'];
+          activeTitle = `Modul Klaster: ${klaster}`;
+          activeNote = mod.note;
+        }
+
+        const banner = document.createElement('div');
+        banner.className = 'sec-banner';
+        banner.innerHTML = `
+      <div class="sec-banner-top">
+        <h2>${activeTitle}</h2>
+        <span id="secStat" class="sec-stat">${countAnswered(fields)} / ${fields.length} terisi</span>
+      </div>
+      <p>${activeDesc}</p>`;
+        container.appendChild(banner);
+
+        // Quick cluster switcher inside Klaster step
+        if (sec.isCluster) {
+          const swCard = document.createElement('div');
+          swCard.className = 'q-card';
+          swCard.innerHTML = `<div class="q-head"><span class="q-code">KLASTER</span><div class="q-title">Ganti Modul Klaster Usaha (jika perlu)</div></div>`;
+          const sel = document.createElement('select');
+          KLASTER_LIST.forEach(k => {
+            const o = document.createElement('option');
+            o.value = k; o.textContent = k;
+            if ((formData.ID_KLASTER || 'Peternakan') === k) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', () => {
+            formData.ID_KLASTER = sel.value;
+            saveDraft();
+            renderStep();
+          });
+          swCard.appendChild(sel);
+          container.appendChild(swCard);
+        }
+
+        if (activeNote) {
+          const nb = document.createElement('div');
+          nb.className = 'note-box';
+          nb.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><strong>Catatan:</strong> ${activeNote}</div>`;
+          container.appendChild(nb);
+        }
+
+        fields.forEach(f => container.appendChild(renderField(f)));
+
+        // Quick Save button on every page bottom
+        const saveWrap = document.createElement('div');
+        saveWrap.style.cssText = 'text-align:center;margin-top:10px;margin-bottom:14px';
+        const bSave = document.createElement('button');
+        bSave.type = 'button';
+        bSave.className = 'btn btn-sm';
+        bSave.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Simpan &amp; Kosongkan Form</span>`;
+        bSave.addEventListener('click', async () => {
+          bSave.disabled = true;
+          await saveRecordToList(true);
+          bSave.disabled = false;
+        });
+        saveWrap.appendChild(bSave);
+        container.appendChild(saveWrap);
+
+        if (scrollToTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* =========================================================
+         SAVED RECORDS & EXPORT EXCEL (CSV)
+         ========================================================= */
+      function renderSavedList(filterText = '') {
+        const q = (filterText || '').trim().toLowerCase();
+        const list = serverRespondents.filter(r => {
+          if (!q) return true;
+          return [r.kode_kpm, r.wilayah, r.klaster].some(v => String(v || '').toLowerCase().includes(q));
+        });
+        const box = document.getElementById('savedList');
+        box.innerHTML = '';
+        if (list.length === 0) {
+          box.innerHTML = `<p style="text-align:center;color:var(--ink-soft);padding:20px 0">${q ? 'Tidak ada data yang cocok.' : 'Belum ada responden yang diinput.'}</p>`;
+          return;
+        }
+        list.forEach(rec => {
+          const item = document.createElement('div');
+          item.className = 'saved-item';
+          const statusBadge = rec.is_tabulated
+            ? `<span class="badge-tab done">Sudah Ditabulasi (Baris ${rec.tabulated_row || '-'})</span>`
+            : `<span class="badge-tab wait">Belum Ditabulasi</span>`;
+          item.innerHTML = `
+        <div class="saved-info">
+          <strong>${rec.kode_kpm || '(Tanpa Kode KPM)'} — ${rec.klaster || '-'}</strong>
+          <span>${rec.wilayah || '-'} · Input: ${new Date(rec.created_at).toLocaleString('id-ID')}</span><br>
+          ${statusBadge}
+        </div>
+        <div class="saved-actions">
+          ${rec.is_tabulated ? '' : `<button type="button" class="btn btn-primary btn-sm btn-tabulate" data-id="${rec.id}">Input ke Tabulasi Inti</button>`}
+          <button type="button" class="btn btn-sm btn-edit" data-id="${rec.id}">Edit</button>
+          <button type="button" class="btn btn-sm btn-danger btn-del" data-id="${rec.id}" aria-label="Hapus">Hapus</button>
+        </div>
+      `;
+          const tabBtn = item.querySelector('.btn-tabulate');
+          if (tabBtn) {
+            tabBtn.addEventListener('click', async () => {
+              tabBtn.disabled = true;
+              tabBtn.textContent = 'Memproses...';
+              try {
+                const res = await apiFetch(`/api/respondents/${rec.id}/tabulate`, { method: 'POST' });
+                showToast(res.message || 'Berhasil masuk Tabulasi Inti!');
+                await refreshDashboardData();
+              } catch (err) {
+                showToast(err.message);
+                tabBtn.disabled = false;
+                tabBtn.textContent = 'Input ke Tabulasi Inti';
+              }
+            });
+          }
+          item.querySelector('.btn-edit').addEventListener('click', () => {
+            formData = { ...(rec.answers || {}), _dbId: rec.id };
+            saveDraft();
+            currentStep = 0;
+            renderStep();
+            document.getElementById('modalSaved').classList.remove('show');
+            showToast('Memuat data responden ' + (rec.kode_kpm || ''));
+          });
+          const delBtn = item.querySelector('.btn-del');
+          if (delBtn) {
+            delBtn.addEventListener('click', async () => {
+              if (!confirm('Hapus data responden ini dari database?')) return;
+              try {
+                await apiFetch(`/api/respondents/${rec.id}`, { method: 'DELETE' });
+                showToast('Responden dihapus');
+                await refreshDashboardData();
+              } catch (err) {
+                showToast(err.message);
+              }
+            });
+          }
+          box.appendChild(item);
+        });
+      }
+
+      function exportCSV() {
+        window.location.href = '/api/excel/download';
+        showToast('Mengunduh Excel Utama (.xlsx)...');
+      }
+
+      document.getElementById('searchSaved').addEventListener('input', (e) => {
+        renderSavedList(e.target.value);
+      });
+
+      /* =========================================================
+         NAVIGATION & MODALS
+         ========================================================= */
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        if (currentStep > 0) { currentStep--; renderStep(); }
+      });
+
+      document.getElementById('btnNext').addEventListener('click', async () => {
+        if (currentStep < SECTIONS.length - 1) {
+          currentStep++;
+          renderStep();
+        } else {
+          await saveRecordToList(true);
+        }
+      });
+
+      document.getElementById('btnSaved').addEventListener('click', () => {
+        renderSavedList();
+        document.getElementById('modalSaved').classList.add('show');
+      });
+      document.getElementById('btnCloseSaved').addEventListener('click', () => {
+        document.getElementById('modalSaved').classList.remove('show');
+      });
+
+      document.getElementById('btnGuide').addEventListener('click', () => {
+        document.getElementById('modalGuide').classList.add('show');
+      });
+      document.getElementById('btnCloseGuide').addEventListener('click', () => {
+        document.getElementById('modalGuide').classList.remove('show');
+      });
+
+      document.getElementById('btnNewKPM').addEventListener('click', () => {
+        saveRecordToList();
+        formData = newBlankData(true);
+        saveDraft();
+        currentStep = 0;
+        renderStep();
+        document.getElementById('modalSaved').classList.remove('show');
+        showToast('Form KPM baru siap diisi');
+      });
+
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+      /* Login & Auth Flow */
+      async function checkAuth() {
+        try {
+          const res = await apiFetch('/api/me');
+          if (res.user) {
+            activeUser = res.user;
+            document.getElementById('activeUserLabel').textContent = res.user.access_code;
+            document.getElementById('dashUserTitle').textContent = res.user.access_code;
+            document.getElementById('loginOverlay').classList.remove('show');
+            if (!formData.ID_SURVEYOR) formData.ID_SURVEYOR = res.user.access_code;
+            await refreshDashboardData();
+          } else {
+            document.getElementById('loginOverlay').classList.add('show');
+          }
+        } catch {
+          document.getElementById('loginOverlay').classList.add('show');
+        }
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('loginErr');
+        errEl.textContent = '';
+        const code = document.getElementById('loginCodeInput').value.trim();
+        try {
+          const res = await apiFetch('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({ access_code: code }),
+          });
+          activeUser = res.user;
+          document.getElementById('activeUserLabel').textContent = res.user.access_code;
+          document.getElementById('dashUserTitle').textContent = res.user.access_code;
+          document.getElementById('loginOverlay').classList.remove('show');
+          formData = newBlankData(false);
+          formData.ID_SURVEYOR = res.user.access_code;
+          saveDraft();
+          currentStep = 0;
+          renderStep();
+          await refreshDashboardData();
+          showToast('Selamat datang, ' + res.user.access_code);
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById('btnUserBadge').addEventListener('click', async () => {
+        if (!confirm(`Keluar dari akun ${activeUser?.access_code || ''}?`)) return;
+        await apiFetch('/api/logout', { method: 'POST' }).catch(() => { });
+        activeUser = null;
+        serverRespondents = [];
+        document.getElementById('loginCodeInput').value = '';
+        document.getElementById('loginOverlay').classList.add('show');
+      });
+
+      /* Init */
+      renderStep();
+      checkAuth();
+
+      /* Splash Screen Auto-Dismiss synced to Video Duration */
+      const splashEl = document.getElementById('splashScreen');
+      const splashVid = document.getElementById('splashVideo');
+      const splashBar = document.querySelector('.splash-loader-bar');
+      const closeSplash = () => {
+        if (!splashEl || splashEl.classList.contains('hide')) return;
+        if (splashVid) splashVid.pause();
+        splashEl.classList.add('hide');
+        setTimeout(() => splashEl.remove(), 520);
+      };
+      document.getElementById('btnSkipSplash')?.addEventListener('click', closeSplash);
+      if (splashVid) {
+        splashVid.addEventListener('timeupdate', () => {
+          if (splashBar && splashVid.duration > 0) {
+            splashBar.style.width = Math.min(100, (splashVid.currentTime / splashVid.duration) * 100) + '%';
+          }
+        });
+        splashVid.addEventListener('ended', closeSplash);
+        splashVid.addEventListener('error', () => setTimeout(closeSplash, 2000));
+      } else {
+        setTimeout(closeSplash, 2400);
+      }
+    })();
+  </script>
+</body>
+
+</html>
